@@ -1,0 +1,60 @@
+# How the project is built
+Each family has its own folder. The viewer and tools are shared. A **view** decides what one site shows; what it leaves out is never written to that site.
+
+| Path | What |
+|---|---|
+| `families/<family>/` | `AGENTS.md`, `BACKLOG.md`, `DEAD-ENDS.md`, `story.md`, `names.json` (spellings), `research/`, `site/data`, `site/images`, `site/originals` |
+| `families/links.json` | People who appear in two families |
+| `families/news.json` | News about the site itself, shown in every "What's new" |
+| `views/<view>.json` | Who sees what |
+| `sites/<view>/` | Built sites. Never edit by hand, not in git |
+| `viewer/`, `tools/`, `share/` | Site code, tools, scripts for an online site. No family data |
+| `templates/family/` | What `tools/new-family.py` copies |
+
+## Commands
+Run from the top folder. Needs Node 18+ and Python 3.9+, no packages.
+```
+bash tools/test-all.sh                                check, build every view, run every test
+node tools/build.mjs [VIEW]                           check and build only
+node tools/build.mjs VIEW --export FOLDER             a folder that works on its own
+python3 tools/new-family.py ID "Title" --person ... --latin ...
+python3 tools/weakest-link.py --family NAME           which uncertain link matters most
+python3 tools/check-evidence.py --family NAME         Proven facts without an original, people without a source
+python3 tools/name-variants.py SURNAME --family NAME  spellings to search
+python3 tools/site-input.py                           notes relatives sent from an online site
+python3 tools/privacy-audit.py --deny LIST            look for private details before publishing
+```
+
+## Data files (`site/data/`)
+| File | Main fields |
+|---|---|
+| `meta.json` | `id` (the folder name), `title`, `round`, `branches` (name and colour), `union` (who the wheel is drawn around), `rules` |
+| `people.json` | `id`, `he` (name shown), `lat` (Latin name), `living`, `parents` [father, mother], `spouses`, `branch`, `sex`, `years`, `story`, `notes`, `aka`, `link` {`grade`, `why`, `basis`} for the tie to the parents |
+| `events.json` | `id`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dateLabel`, `title`, `people`, `place`, `sources`, `grade`, `type`, `text`, `story` |
+| `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how` |
+| `places.json` | `id`, `he`, `orig`, `lat`, `lon` |
+| `leads.json` | Unproven candidates: `claim`, `grade`, `caution`, `settle`, `people`, `sources` |
+| `slots.json` | Missing parents: `child`, `parent` (0 father, 1 mother), `slot`, `next` |
+| `summary.json` | The written story. `[^source-id]` makes a footnote |
+| `updates.json` | What's new: one version per round, newest first |
+
+Ids use letters, digits, `_` and single `-`. The source type `עדות משפחתית` means family testimony and needs no web address. The word `מפתח` (index) in `type` or `readFrom`, or `"notOpened": true`, marks an index.
+
+`rules`: `originals` (every source needs a saved original or a reason), `livingNameOnly`, `noIdNumbers`, `maybeLiving` (ids of people who may be living: other families' sites show no years for them).
+
+## Views
+```json
+{"main": "example", "show": {"example": "full", "example-two": "names"}}
+```
+- `full`: everything. `names`: name, years and family ties, no years for the living. `hide`: not there.
+- One branch only: `{"example": {"dugmai": "full", "*": "names"}}`.
+- A document, event or lead appears only if everyone in it is shown in full. The story and "What's new" need the whole family in full.
+- `wheel`: another person in the middle, for example `"example:tamir"`. `input`: relatives can send notes from the online site. `filter`: a family's own export script.
+- Free text about one person can still mention another. Read it before sharing a new view.
+
+**A view protects the site, not the repository.** Whoever can open the repository can read every family in it. To show one family only, send an exported site.
+
+## Putting a site online
+Optional, and only after the family agrees. An export opens from disk with no server, so sending a folder is simpler and safer.
+
+On a Linux computer with systemd and [cloudflared](https://github.com/cloudflare/cloudflared): write `share/<view>/private.json` with `user`, a long `password` and a `port`, then `bash share/start.sh VIEW`. Update with `share/update.sh`, stop with `share/stop.sh`. These files stay out of git.

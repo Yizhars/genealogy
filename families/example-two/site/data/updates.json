@@ -1,0 +1,32 @@
+[
+ {
+  "round": 1,
+  "date": "2026-01-10",
+  "title": "דוגמה: המכתב מ־1955",
+  "summary": "סבב בדיוני ראשון.",
+  "changes": [
+   {
+    "text": "נסרק המכתב של ארנון.",
+    "people": [
+     "arnon",
+     "galit"
+    ],
+    "sources": [
+     "letter-arnon"
+    ]
+   }
+  ],
+  "notFound": [],
+  "newPeople": [
+   "arnon",
+   "galit",
+   "keshet",
+   "nogah",
+   "peleg"
+  ],
+  "newSources": [
+   "letter-arnon",
+   "talk-keshet-2025"
+  ]
+ }
+]

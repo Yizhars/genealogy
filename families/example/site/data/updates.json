@@ -1,0 +1,73 @@
+[
+ {
+  "round": 2,
+  "date": "2026-01-15",
+  "title": "דוגמה: המפתח של 1958 והמצבה",
+  "summary": "סבב בדיוני. נמצאו שורת נישואין במפתח ומצבה.",
+  "changes": [
+   {
+    "text": "נישואי תמיר ולילך נמצאו במפתח. הרישום עצמו עוד לא נפתח.",
+    "people": [
+     "tamir",
+     "lilach"
+    ],
+    "sources": [
+     "marriage-index-1958"
+    ]
+   },
+   {
+    "text": "המצבה של עמוס נותנת 1902–1971, ולא מזכירה את אביו.",
+    "people": [
+     "amos"
+    ],
+    "sources": [
+     "grave-amos"
+    ]
+   }
+  ],
+  "notFound": [
+   "רישום הלידה של עמוס: נבדקו השנים 1901–1903 בכפר הדוגמה, בכתיבים Dugmai ו־Dugmay."
+  ],
+  "newPeople": [
+   "dekel"
+  ],
+  "newSources": [
+   "marriage-index-1958",
+   "grave-amos"
+  ]
+ },
+ {
+  "round": 1,
+  "date": "2026-01-08",
+  "title": "דוגמה: התחלת הארכיון",
+  "summary": "סבב בדיוני ראשון: שיחות עם המשפחה ורישום לידה אחד.",
+  "changes": [
+   {
+    "text": "רישום הלידה של תמיר מוכיח מי היו הוריו.",
+    "people": [
+     "tamir",
+     "amos",
+     "zelda"
+    ],
+    "sources": [
+     "birth-tamir"
+    ]
+   }
+  ],
+  "notFound": [],
+  "newPeople": [
+   "ofek",
+   "keshet",
+   "tamir",
+   "lilach",
+   "sivan",
+   "amos",
+   "zelda"
+  ],
+  "newSources": [
+   "birth-tamir",
+   "talk-sivan-1998",
+   "talk-ofek-2025"
+  ]
+ }
+]

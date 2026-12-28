@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<nav id="switch" class="pill" aria-label="תצוגות"></nav>
+<div id="zoom" class="pill" role="group" aria-label="תקריב"></div>
+<button id="searchBtn" class="pill">חיפוש <kbd dir="ltr">Ctrl K</kbd></button>
+<aside id="panel" class="card" hidden aria-label="פרטים"></aside>
+<dialog id="search" aria-label="חיפוש"><input type="search" id="q" placeholder="שם, מקום או מסמך, בעברית או בלטינית" autocomplete="off"><div id="hits"></div></dialog>
+<button id="addBtn" class="pill" data-note hidden>הוספת מידע</button>
+<dialog id="note" aria-labelledby="noteT"></dialog>
+<dialog id="viewer" aria-label="מסמך"></dialog>
+<script src="geo.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>

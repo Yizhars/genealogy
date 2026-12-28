@@ -1,0 +1,149 @@
+[
+ {
+  "id": "birth-tamir",
+  "title": "רישום הלידה של תמיר דוגמאי",
+  "titleOrig": "Register of Births",
+  "type": "רישום לידה",
+  "date": "3.4.1931",
+  "archive": "ארכיון הדוגמה (בדיוני)",
+  "ref": "ספר לידות 1931, מס׳ 7",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. הרישום נוקב בשמות שני ההורים ובמקצוע האב.",
+  "facts": [
+   "האב: עמוס, נגר",
+   "האם: זלדה לבית אגדי"
+  ],
+  "quote": "Child: Tamir. Father: Amos Dugmai, carpenter. Mother: Zelda, née Agadi.",
+  "translation": "הילד: תמיר. האב: עמוס דוגמאי, נגר. האם: זלדה לבית אגדי.",
+  "uncertain": [
+   "carpenter"
+  ],
+  "people": [
+   "tamir",
+   "amos",
+   "zelda"
+  ],
+  "readFrom": "תמונת הרישום",
+  "image": "images/birth-tamir.svg",
+  "originals": [
+   {
+    "file": "originals/birth-tamir/birth-tamir.svg",
+    "label": "הסריקה המלאה (בדיונית)"
+   }
+  ],
+  "how": "ארכיון הדוגמה > ספרי לידות > 1931 > עמוד 3, רישום 7."
+ },
+ {
+  "id": "grave-amos",
+  "title": "המצבה של עמוס דוגמאי",
+  "titleOrig": "",
+  "type": "מצבה",
+  "date": "1971",
+  "archive": "בית העלמין של נמל לדוגמה (בדיוני)",
+  "ref": "",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. שם, מקצוע ושנים. המצבה לא מזכירה את שם האב.",
+  "facts": [],
+  "quote": "Amos Dugmai, carpenter, 1902 - 1971",
+  "translation": "",
+  "uncertain": [],
+  "people": [
+   "amos"
+  ],
+  "readFrom": "צילום המצבה",
+  "image": "images/grave-amos.svg",
+  "originals": [
+   {
+    "file": "originals/grave-amos/grave-amos.svg",
+    "label": "צילום המצבה (בדיוני)"
+   }
+  ],
+  "how": "בית העלמין, גוש 1, שורה 2."
+ },
+ {
+  "id": "marriage-index-1958",
+  "title": "נישואי תמיר ולילך, שורה במפתח",
+  "titleOrig": "",
+  "type": "מפתח נישואין",
+  "date": "1958",
+  "archive": "ארכיון הדוגמה (בדיוני)",
+  "ref": "מפתח 1958, מס׳ 12",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. נראתה רק שורה במפתח. הרישום עצמו עוד לא נפתח, ולכן הדירוג הוא \"סביר\".",
+  "facts": [],
+  "quote": "",
+  "translation": "",
+  "uncertain": [],
+  "people": [
+   "tamir",
+   "lilach"
+  ],
+  "readFrom": "מפתח בלבד",
+  "notOpened": true,
+  "originals": [
+   {
+    "file": "originals/marriage-index-1958/marriage-index-1958.txt",
+    "label": "תוצאת החיפוש השמורה (בדיונית)"
+   }
+  ],
+  "how": "חיפוש במפתח הנישואין: Dugmai, כל השנים."
+ },
+ {
+  "id": "talk-sivan-1998",
+  "title": "שיחה עם סיון, 1998",
+  "titleOrig": "",
+  "type": "עדות משפחתית",
+  "date": "12.5.1998",
+  "archive": "רשימות המשפחה (בדיוני)",
+  "ref": "",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. סיון סיפרה מידיעה אישית על הוריה ואחיה, ומפי אחרים על סבה.",
+  "facts": [],
+  "quote": "",
+  "translation": "",
+  "uncertain": [],
+  "people": [
+   "sivan",
+   "tamir",
+   "amos",
+   "zelda",
+   "dekel"
+  ],
+  "informant": "סיון דוגמאי",
+  "originals": [
+   {
+    "file": "originals/talk-sivan-1998/talk-sivan-1998.txt",
+    "label": "סיכום השיחה (בדיוני)"
+   }
+  ],
+  "how": "סיכום שיחה. סיפרה: סיון. רשם: אופק."
+ },
+ {
+  "id": "talk-ofek-2025",
+  "title": "מה שאופק מסר על הוריו",
+  "titleOrig": "",
+  "type": "עדות משפחתית",
+  "date": "2025",
+  "archive": "רשימות המשפחה (בדיוני)",
+  "ref": "",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. אופק מסר מי הוריו ומתי נפטרו.",
+  "facts": [],
+  "quote": "",
+  "translation": "",
+  "uncertain": [],
+  "people": [
+   "ofek",
+   "tamir",
+   "lilach"
+  ],
+  "informant": "אופק דוגמאי",
+  "noOriginal": "נמסר בעל פה, ונרשם ישר כאן.",
+  "how": "שיחה. סיפר: אופק."
+ }
+]

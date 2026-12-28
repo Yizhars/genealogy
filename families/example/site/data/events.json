@@ -1,0 +1,106 @@
+[
+ {
+  "id": "e1",
+  "date": "1902",
+  "dateLabel": "1902",
+  "title": "לידת עמוס דוגמאי",
+  "people": [
+   "amos"
+  ],
+  "place": null,
+  "sources": [
+   "grave-amos"
+  ],
+  "grade": "Probable",
+  "type": "birth",
+  "text": "השנה כתובה על המצבה, שהוקמה שנים רבות אחרי הלידה.",
+  "story": false
+ },
+ {
+  "id": "e2",
+  "date": "1931-04-03",
+  "dateLabel": "3.4.1931",
+  "title": "לידת תמיר דוגמאי",
+  "people": [
+   "tamir"
+  ],
+  "place": "example-village",
+  "sources": [
+   "birth-tamir"
+  ],
+  "grade": "Proven",
+  "type": "birth",
+  "text": "תמיר נולד בכפר הדוגמה, בנם של עמוס הנגר וזלדה. הסיפור בדיוני.",
+  "story": true
+ },
+ {
+  "id": "e3",
+  "date": "1935",
+  "dateLabel": "1935",
+  "title": "לידת סיון דוגמאי",
+  "people": [
+   "sivan"
+  ],
+  "place": "example-village",
+  "sources": [
+   "talk-sivan-1998"
+  ],
+  "grade": "Probable",
+  "type": "birth",
+  "text": "השנה לפי דבריה.",
+  "story": false
+ },
+ {
+  "id": "e4",
+  "date": "1958",
+  "dateLabel": "1958",
+  "title": "נישואי תמיר ולילך",
+  "people": [
+   "tamir",
+   "lilach"
+  ],
+  "place": "sample-harbor",
+  "sources": [
+   "marriage-index-1958"
+  ],
+  "grade": "Probable",
+  "type": "marriage",
+  "text": "ידוע משורה במפתח בלבד. הצעד הבא: לפתוח את הרישום עצמו, כי הוא אמור לתת את שמות הוריה של לילך. הסיפור בדיוני.",
+  "story": true
+ },
+ {
+  "id": "e5",
+  "date": "1971",
+  "dateLabel": "1971",
+  "title": "פטירת עמוס דוגמאי",
+  "people": [
+   "amos"
+  ],
+  "place": "sample-harbor",
+  "sources": [
+   "grave-amos"
+  ],
+  "grade": "Proven",
+  "type": "death",
+  "text": "",
+  "story": false
+ },
+ {
+  "id": "e6",
+  "date": "2004",
+  "dateLabel": "2004",
+  "title": "פטירת תמיר דוגמאי",
+  "people": [
+   "tamir"
+  ],
+  "place": null,
+  "sources": [
+   "talk-ofek-2025"
+  ],
+  "grade": "Proven",
+  "type": "death",
+  "text": "",
+  "story": false,
+  "basis": "firsthand"
+ }
+]

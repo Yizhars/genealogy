@@ -1,0 +1,57 @@
+[
+ {
+  "id": "letter-arnon",
+  "title": "מכתב של ארנון לגלית",
+  "titleOrig": "",
+  "type": "מכתב",
+  "date": "1955",
+  "archive": "מגירת המשפחה (בדיוני)",
+  "ref": "",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. ארנון כותב לגלית ומזכיר את אביו פלג ואת אחותו נוגה.",
+  "facts": [],
+  "quote": "",
+  "translation": "",
+  "uncertain": [],
+  "people": [
+   "arnon",
+   "galit",
+   "peleg",
+   "nogah"
+  ],
+  "readFrom": "סריקת המכתב",
+  "image": "images/letter-arnon.svg",
+  "originals": [
+   {
+    "file": "originals/letter-arnon/letter-arnon.svg",
+    "label": "הסריקה המלאה (בדיונית)"
+   }
+  ],
+  "how": "נמסר על ידי קשת מתוך קופסת המכתבים."
+ },
+ {
+  "id": "talk-keshet-2025",
+  "title": "מה שקשת מסרה על הוריה",
+  "titleOrig": "",
+  "type": "עדות משפחתית",
+  "date": "2025",
+  "archive": "רשימות המשפחה (בדיוני)",
+  "ref": "",
+  "url": "",
+  "noUrl": true,
+  "summary": "דוגמה בדיונית. קשת מסרה מי הוריה.",
+  "facts": [],
+  "quote": "",
+  "translation": "",
+  "uncertain": [],
+  "people": [
+   "keshet",
+   "arnon",
+   "galit"
+  ],
+  "informant": "קשת בדיוני",
+  "noOriginal": "נמסר בעל פה, ונרשם ישר כאן.",
+  "how": "שיחה. סיפרה: קשת."
+ }
+]

@@ -1,0 +1,44 @@
+{
+ "id": "example",
+ "title": "משפחת דוגמאי (דוגמה בדיונית)",
+ "siteTitle": "ארכיון משפחתי: דוגמה בדיונית",
+ "updated": "2026-01-15",
+ "round": 2,
+ "gens": 4,
+ "color": "#d6b07f",
+ "dropSurname": "דוגמאי",
+ "branches": {
+  "dugmai": {
+   "he": "דוגמאי",
+   "color": "#d6b07f"
+  },
+  "mashal": {
+   "he": "משל",
+   "color": "#9fb5c4"
+  },
+  "agadi": {
+   "he": "אגדי",
+   "color": "#a8bd9c"
+  }
+ },
+ "rules": {
+  "originals": true,
+  "livingNameOnly": true,
+  "noIdNumbers": true,
+  "maybeLiving": []
+ },
+ "union": {
+  "parent": "ofek",
+  "partners": [
+   [
+    "ofek",
+    90
+   ],
+   [
+    "keshet",
+    90
+   ]
+  ],
+  "flip": []
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "about": "FICTIONAL. The first example family in full, the second by name only.",
+ "main": "example",
+ "input": true,
+ "show": {
+  "example": "full",
+  "example-two": "names"
+ }
+}

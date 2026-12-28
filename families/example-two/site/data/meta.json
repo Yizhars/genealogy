@@ -1,0 +1,38 @@
+{
+ "id": "example-two",
+ "title": "משפחת בדיוני (דוגמה בדיונית)",
+ "siteTitle": "ארכיון משפחת בדיוני: דוגמה בדיונית",
+ "updated": "2026-01-10",
+ "round": 1,
+ "gens": 3,
+ "color": "#bfa9c4",
+ "dropSurname": "בדיוני",
+ "branches": {
+  "bedioni": {
+   "he": "בדיוני",
+   "color": "#bfa9c4"
+  }
+ },
+ "rules": {
+  "originals": true,
+  "livingNameOnly": true,
+  "noIdNumbers": true,
+  "maybeLiving": [
+   "nogah"
+  ]
+ },
+ "union": {
+  "parent": "arnon",
+  "partners": [
+   [
+    "arnon",
+    90
+   ],
+   [
+    "galit",
+    90
+   ]
+  ],
+  "flip": []
+ }
+}

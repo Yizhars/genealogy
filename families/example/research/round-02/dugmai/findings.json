@@ -1,0 +1,9 @@
+{
+ "_note": "FICTIONAL EXAMPLE",
+ "branch": "dugmai", "round": 2,
+ "sources": [{"id": "marriage-index-1958", "title": "Marriage index line, 1958", "type": "index", "readFrom": "index", "people": ["tamir", "lilach"]}],
+ "facts": [{"person": "tamir", "field": "marriage", "value": "1958", "sources": ["marriage-index-1958"], "grade": "Probable", "why": "Index only"}],
+ "links": [], "leads": [],
+ "checked": [{"where": "Example Village births, index", "years": "1901-1903", "pages": "index only", "spellings": ["Dugmai", "Dugmay"], "result": "nothing for Amos"}],
+ "blocked": []
+}

@@ -1,0 +1,14 @@
+# Built sites: made by node tools/build.mjs
+sites/
+# Password, live link, logs, served copies and relatives' notes of an online site: never commit
+share/*/
+# Secrets, local files
+.env*
+*.pem
+*.key
+.claude/settings.local.json
+privacy-denylist*.txt
+node_modules/
+__pycache__/
+# Exported family trees hold living people
+*.ged

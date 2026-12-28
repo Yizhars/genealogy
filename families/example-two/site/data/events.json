@@ -1,0 +1,20 @@
+[
+ {
+  "id": "e1",
+  "date": "1955",
+  "dateLabel": "1955",
+  "title": "מכתב מהנמל",
+  "people": [
+   "arnon",
+   "galit"
+  ],
+  "place": "sample-harbor",
+  "sources": [
+   "letter-arnon"
+  ],
+  "grade": "Proven",
+  "type": "other",
+  "text": "ארנון כתב לגלית שהנמל שקט היום. הסיפור בדיוני.",
+  "story": true
+ }
+]

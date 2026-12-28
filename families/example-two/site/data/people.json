@@ -1,0 +1,100 @@
+[
+ {
+  "id": "arnon",
+  "he": "ארנון בדיוני",
+  "lat": "Arnon Bedioni",
+  "living": false,
+  "parents": [
+   "peleg",
+   null
+  ],
+  "spouses": [
+   "galit"
+  ],
+  "branch": "bedioni",
+  "relation": "",
+  "sex": "m",
+  "years": "1929–1999",
+  "link": {
+   "grade": "Probable",
+   "why": "המכתב מ־1955 מזכיר את \"אבא פלג\". הוא לא רישום רשמי."
+  },
+  "story": "ארנון כתב מכתבים מהנמל. הדמות בדיונית.",
+  "notes": []
+ },
+ {
+  "id": "galit",
+  "he": "גלית בדיוני",
+  "lat": "Galit Bedioni",
+  "living": false,
+  "parents": [
+   null,
+   null
+  ],
+  "spouses": [
+   "arnon"
+  ],
+  "branch": "bedioni",
+  "relation": "",
+  "sex": "f",
+  "years": "1933–2015",
+  "story": "גלית שמרה את המכתבים. הדמות בדיונית.",
+  "notes": []
+ },
+ {
+  "id": "keshet",
+  "he": "קשת בדיוני",
+  "lat": "Keshet Bedioni",
+  "living": true,
+  "parents": [
+   "arnon",
+   "galit"
+  ],
+  "spouses": [],
+  "branch": "bedioni",
+  "relation": "",
+  "sex": "f",
+  "link": {
+   "grade": "Proven",
+   "basis": "firsthand",
+   "why": "קשת (דמות בדיונית) מסרה מי הוריה."
+  }
+ },
+ {
+  "id": "nogah",
+  "he": "נוגה בדיוני",
+  "lat": "Nogah Bedioni",
+  "living": false,
+  "parents": [
+   "peleg",
+   null
+  ],
+  "spouses": [],
+  "branch": "bedioni",
+  "relation": "",
+  "sex": "f",
+  "years": "1938",
+  "link": {
+   "grade": "Possible",
+   "why": "נזכרת במכתב. לא ידוע אם היא בחיים, ולכן היא ברשימת maybeLiving."
+  },
+  "story": "אחותו של ארנון לפי המכתב. הדמות בדיונית.",
+  "notes": []
+ },
+ {
+  "id": "peleg",
+  "he": "פלג בדיוני",
+  "lat": "Peleg Bedioni",
+  "living": false,
+  "parents": [
+   null,
+   null
+  ],
+  "spouses": [],
+  "branch": "bedioni",
+  "relation": "",
+  "sex": "m",
+  "story": "ידוע רק מהמכתב של בנו. הדמות בדיונית.",
+  "notes": []
+ }
+]

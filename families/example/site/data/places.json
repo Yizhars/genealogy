@@ -1,0 +1,18 @@
+[
+ {
+  "id": "example-village",
+  "he": "כפר הדוגמה, ארץ בדיונית",
+  "orig": "Example Village (invented)",
+  "lat": 48.0,
+  "lon": 8.0,
+  "note": "מקום בדיוני. הנקודה על המפה שרירותית."
+ },
+ {
+  "id": "sample-harbor",
+  "he": "נמל לדוגמה, ארץ בדיונית",
+  "orig": "Sample Harbor (invented)",
+  "lat": 40.0,
+  "lon": 22.0,
+  "note": "מקום בדיוני. הנקודה על המפה שרירותית."
+ }
+]

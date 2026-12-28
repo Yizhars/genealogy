@@ -1,0 +1,168 @@
+[
+ {
+  "id": "ofek",
+  "he": "אופק דוגמאי",
+  "lat": "Ofek Dugmai",
+  "living": true,
+  "parents": [
+   "tamir",
+   "lilach"
+  ],
+  "spouses": [
+   "keshet"
+  ],
+  "branch": "dugmai",
+  "relation": "",
+  "sex": "m",
+  "link": {
+   "grade": "Proven",
+   "basis": "firsthand",
+   "why": "אופק (דמות בדיונית) מסר בוודאות מי הוריו."
+  }
+ },
+ {
+  "id": "keshet",
+  "he": "קשת דוגמאי",
+  "lat": "Keshet Dugmai née Bedioni",
+  "living": true,
+  "parents": [
+   null,
+   null
+  ],
+  "spouses": [
+   "ofek"
+  ],
+  "branch": "dugmai",
+  "relation": "",
+  "sex": "f"
+ },
+ {
+  "id": "tamir",
+  "he": "תמיר דוגמאי",
+  "lat": "Tamir Dugmai",
+  "living": false,
+  "parents": [
+   "amos",
+   "zelda"
+  ],
+  "spouses": [
+   "lilach"
+  ],
+  "branch": "dugmai",
+  "relation": "",
+  "sex": "m",
+  "years": "1931–2004",
+  "link": {
+   "grade": "Proven",
+   "why": "רישום הלידה נקרא בתמונה, והוא נוקב בשם הילד ובשמות שני ההורים."
+  },
+  "story": "תמיר נולד בכפר הדוגמה ועבד כנגר, כמו אביו. הדמות בדיונית.",
+  "notes": [
+   "דוגמה להערה: האינדקס כותב Dugmay, הרישום עצמו כותב Dugmai."
+  ],
+  "aka": [
+   "Dugmay"
+  ]
+ },
+ {
+  "id": "lilach",
+  "he": "לילך דוגמאי לבית משל",
+  "lat": "Lilach Dugmai née Mashal",
+  "living": false,
+  "parents": [
+   null,
+   null
+  ],
+  "spouses": [
+   "tamir"
+  ],
+  "branch": "mashal",
+  "relation": "",
+  "sex": "f",
+  "years": "1934–2011",
+  "story": "לילך ניהלה את הספרייה בנמל לדוגמה. הדמות בדיונית.",
+  "notes": [
+   "הוריה עוד לא ידועים. ראו \"משבצות פתוחות\"."
+  ]
+ },
+ {
+  "id": "sivan",
+  "he": "סיון דוגמאי",
+  "lat": "Sivan Dugmai",
+  "living": false,
+  "parents": [
+   "amos",
+   "zelda"
+  ],
+  "spouses": [],
+  "branch": "dugmai",
+  "relation": "",
+  "sex": "f",
+  "years": "1935–2010",
+  "link": {
+   "grade": "Proven",
+   "basis": "firsthand",
+   "why": "סיון (דמות בדיונית) סיפרה ב־1998 מי הוריה ומי אחיה."
+  },
+  "story": "סיון סיפרה את סיפורי המשפחה. הדמות בדיונית.",
+  "notes": []
+ },
+ {
+  "id": "amos",
+  "he": "עמוס דוגמאי",
+  "lat": "Amos Dugmai",
+  "living": false,
+  "parents": [
+   "dekel",
+   null
+  ],
+  "spouses": [
+   "zelda"
+  ],
+  "branch": "dugmai",
+  "relation": "",
+  "sex": "m",
+  "years": "1902–1971",
+  "link": {
+   "grade": "Possible",
+   "why": "סיון סיפרה מה ששמעה מאחרים: שם סבה היה דקל. זו עדות שמיעה, ועוד אין מסמך."
+  },
+  "story": "עמוס היה נגר. הדמות בדיונית.",
+  "notes": []
+ },
+ {
+  "id": "zelda",
+  "he": "זלדה דוגמאי לבית אגדי",
+  "lat": "Zelda Dugmai née Agadi",
+  "living": false,
+  "parents": [
+   null,
+   null
+  ],
+  "spouses": [
+   "amos"
+  ],
+  "branch": "agadi",
+  "relation": "",
+  "sex": "f",
+  "years": "בערך 1906–1969",
+  "story": "שם הנעורים ידוע מרישום הלידה של תמיר. הדמות בדיונית.",
+  "notes": []
+ },
+ {
+  "id": "dekel",
+  "he": "דקל דוגמאי",
+  "lat": "Dekel Dugmai",
+  "living": false,
+  "parents": [
+   null,
+   null
+  ],
+  "spouses": [],
+  "branch": "dugmai",
+  "relation": "",
+  "sex": "m",
+  "story": "ידוע רק מעדות שמיעה. הדמות בדיונית.",
+  "notes": []
+ }
+]
