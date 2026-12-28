@@ -34,7 +34,7 @@ def main():
     for f in home.rglob('*.md'):
         f.write_text(f.read_text('utf-8').replace('{{TITLE}}', o.title), encoding='utf-8')
     d = home / 'site' / 'data'
-    save(d / 'meta.json', {'id': o.id, 'title': o.title, 'siteTitle': o.title, 'updated': today, 'round': 1, 'gens': 4, 'color': '#d6b07f',
+    save(d / 'meta.json', {'id': o.id, 'title': o.title, 'siteTitle': o.title, 'updated': today, 'round': 1, 'color': '#d6b07f',
                            'branches': {'main': {'he': o.title, 'color': '#d6b07f'}},
                            'rules': {'originals': True, 'livingNameOnly': True, 'noIdNumbers': True, 'maybeLiving': []},
                            'union': {'parent': person, 'partners': [[person, 180]], 'flip': []}})

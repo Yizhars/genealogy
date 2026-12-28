@@ -86,6 +86,7 @@ function assemble(name,V,FAMS){
   for(const p of D.people)if(p.brief){for(const k of Object.keys(p))if(!NAMES.includes(k))err.push(`${p.id}: "${k}" in a names-only entry`);if(p.living&&p.years)err.push(p.id+': years of a living person');if(p.link?.why)err.push(p.id+': reasoning in a names-only entry')}
   for(const k of['events','sources','leads'])for(const x of D[k])for(const i of x.people||[]){if(brief.has(i))err.push(`${k}: ${x.id||x.claim} is about ${i}, who is names-only`);if(!has.has(i))err.push(`${k}: ${x.id} unknown person ${i}`)}
   for(const p of D.people)for(const i of[...p.parents,...p.spouses])if(i&&!has.has(i))err.push(`${p.id}: unknown relative ${i}`);
+  const kin=new Map(D.people.map(p=>[p.id,p.parents.filter(Boolean)])),done=new Set(),climb=(i,road)=>{if(road.has(i)){err.push(`${i}: is listed as their own ancestor`);return}if(done.has(i))return;road.add(i);for(const x of kin.get(i)||[])climb(x,road);road.delete(i);done.add(i)};for(const i of kin.keys())climb(i,new Set());
   if(err.length)fail(`${name}: not built\n  `+err.join('\n  '));
   delete D.rules;for(const u of[...D.updates,...D.guests.flatMap(g=>g.updates)])delete u.shareSummary;return{D,say};
 }

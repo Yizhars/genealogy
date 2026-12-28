@@ -83,6 +83,24 @@ Read `AGENTS.md` now. The ones people regret breaking:
 - Never publish, share, or contact anyone without asking.
 - Living people by name only, unless the family decided otherwise.
 - Never invent. Never get round a site's block or CAPTCHA.
-- Before sharing anything, run `tools/privacy-audit.py` with a list of private names kept outside the repository.
+- Before sharing anything, run the privacy audit below.
+
+### The privacy audit
+It needs a deny list: a plain text file (UTF-8) with **one word per line**. `#` starts a comment, and letter case doesn't matter. List each first name, surname, spelling and private place separately, in every language you use. Only single words match, so write `Dugmai` and `Tamir` on two lines, not `Tamir Dugmai`.
+
+Keep the list **outside the repository**, because it is private itself. An example with the fictional family:
+```
+cat > ../privacy-denylist.txt <<'END'
+# surnames, with other spellings
+Dugmai
+Dugmay
+דוגמאי
+# first names
+Tamir
+תמיר
+END
+python3 tools/privacy-audit.py --deny ../privacy-denylist.txt
+```
+It prints `file:line: word` for each hit, then a total. In this template the example finds many hits, because the fictional family is here. Before sharing, fix or explain every hit. If ordinary words keep turning up, put them in a second file and add `--allow FILE`. The audit can't read text inside pictures, so look at each one yourself.
 
 Working with a second agent? See `docs/EXCHANGE-PROTOCOL.md`.

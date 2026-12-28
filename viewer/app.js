@@ -29,7 +29,7 @@ const feed=all=>all&&state.feed==='*'?ALL:FEEDS.find(f=>f.id===state.feed)||feed
 const feedBar=(F,all,dot=()=>'')=>FEEDS.length<2?'':`<div class="feeds" role="group" aria-label="של איזו משפחה">${[...FEEDS,...(all?[ALL]:[])].map(f=>`<button class="chip" data-feed="${f.id}" aria-pressed="${f===F}">${esc(f.title)}${dot(f)}</button>`).join('')}</div>`;
 const nothing=t=>`<p class="none">${t}</p>`;
 const VIEWS=[['tree','אילן'],['family','כל המשפחה'],['artifacts','מסמכים'],['timeline','ציר זמן'],['places','מקומות'],['summary','סיפור'],['news','מה חדש']].filter(([k])=>({artifacts:D.sources,timeline:D.events,places:D.events,summary:D.summary.sections,news:FEEDS.flatMap(f=>f.updates)})[k]?.length!==0);
-let view='',Z=null,state={gens:D.gens||5,leads:true,gal:'gallery',tl:'stories',year:null,sel:null,type:'',br:null,hub:null};
+let view='',Z=null,state={gens:0,leads:true,gal:'gallery',tl:'stories',year:null,sel:null,type:'',br:null,hub:null};
 
 /* pan+zoom shared by tree and map */
 function panzoom(svg,g,t,on){
@@ -50,13 +50,13 @@ function panzoom(svg,g,t,on){
 }
 
 /* 1. tree: one circle. Upper half: the partners side by side with their ancestors. Lower half: all their children, partners, grandchildren. */
-const R=[0,92,205,330,480,650,820,990],LOW=[92,186,232,336],LOWH=[92,232,292,440],low=()=>state.hub?LOWH:LOW,bare=s=>s.replace(/,? (כנראה )?לבית .*/,'').replace(/ \([^)]*\)/g,'').replace(/^(ד״ר|פרופ׳) /,'').replace(/,.*/,'');
+const R=[0,92,205,330,480,650,820,990],ring=i=>R[i]??R.at(-1)+170*(i-R.length+1),LOW=[92,186,232,336],LOWH=[92,232,292,440],low=()=>state.hub?LOWH:LOW,bare=s=>s.replace(/,? (כנראה )?לבית .*/,'').replace(/ \([^)]*\)/g,'').replace(/^(ד״ר|פרופ׳) /,'').replace(/,.*/,'');
 /* the wheel can be drawn around any person: partners share the upper half, children go below */
 const hub=id=>{if(!id||id===D.union.parent)return D.union;const s=P[id].spouses||[],w=180/(s.length+1),a=s.map(x=>[x,w]);a.splice(Math.ceil(s.length/2),0,[id,w]);return{parent:id,partners:a,flip:[]}};
 function layout(gens,U=hub(state.hub)){
   const rad=x=>x*Math.PI/180,out=[];let a=0,row=[];
   for(const[id,w]of U.partners){row.push({id,a0:rad(a),a1:rad(a+w),gen:1,flip:U.flip.includes(id)});a+=w}
-  for(let g=1;g<gens;g++){out.push(...row);const next=[];
+  for(let g=1;g<gens&&row.length;g++){out.push(...row);const next=[];
     for(let i=0;i<row.length;i++){const n=row[i];if(!n.id)continue;const q=P[n.id].parents||[],m=row[i+1],shared=m?.id&&q[1]&&q[1]===P[m.id].parents?.[1];
       const c=shared?m.id:n.id,a1=shared?m.a1:n.a1,mid=(n.a0+a1)/2,ids=n.flip&&!shared?[1,0]:[0,1];
       ids.forEach((side,j)=>next.push({id:q[side]||null,child:c,side,mate:q[1-side]||null,a0:j?mid:n.a0,a1:j?a1:mid,gen:g+1}));if(shared)i++}
@@ -66,33 +66,37 @@ function layout(gens,U=hub(state.hub)){
     for(const[o,ks]of unions(s.id)){const z=ks.length||w;if(o)out.push({id:o,low:1,a0:-c-u*z,a1:-c});for(const k of ks){out.push({id:k.id,low:2,a0:-c-u,a1:-c});c+=u}}b+=u*w}
   return out;
 }
+/* how many generations the data has around this wheel, the middle included. There is no upper limit */
+const depth=U=>Math.max(3,1+Math.max(...layout(Infinity,U).filter(n=>n.id&&n.gen).map(n=>n.gen)));
+const opening=()=>D.gens||depth(D.union); // meta.json may set "gens" to open with fewer rings
 function tree(){
+  state.gens||=opening();const most=Math.max(depth(),state.hub?0:D.gens||0);
   const V=$('#view'),home=!state.hub,LOW=low(),drawn=new Set(layout(state.gens).map(n=>P[n.id]?.branch));V.innerHTML=`<div id="tree"><svg role="group" aria-label="אילן יוחסין"><defs>${[...Object.keys(BR),'other'].map(b=>`<pattern id="h-${b}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#f6f1e7"/><rect width="4" height="9" fill="var(--${b})"/></pattern>`).join('')}</defs><g></g></svg>
-  <div class="treeTop"><h1 style="font-size:24px">${esc(home?D.title:P[state.hub].he)}</h1>${home?'':`<button class="chip" data-hub="">חזרה לגלגל המשפחה</button>`}<span class="chip gens" role="group" aria-label="מספר דורות">דורות <button data-gen="-1" aria-label="פחות דורות" ${state.gens<=3?'disabled':''}>−</button><b>${state.gens}</b><button data-gen="1" aria-label="יותר דורות" ${state.gens>=7?'disabled':''}>+</button></span><button class="chip" id="leads" aria-pressed="${state.leads}">קישורים לא מוכחים</button><button class="chip" data-panel="leads">השערות ומשבצות פתוחות</button><span class="small">${Object.entries(BR).filter(([k])=>drawn.has(k)).map(([k,v])=>`<span style="margin-inline-end:12px;white-space:nowrap"><span class="dot" style="background:var(--${k})"></span>${v}</span>`).join('')}</span></div></div>`;
-  const svg=$('svg',V),g=$('svg>g',V),pol=(r,a)=>[Math.cos(a)*r,-Math.sin(a)*r];let h='';
+  <div class="treeTop"><h1 style="font-size:24px">${esc(home?D.title:P[state.hub].he)}</h1>${home?'':`<button class="chip" data-hub="">חזרה לגלגל המשפחה</button>`}<span class="chip gens" role="group" aria-label="מספר דורות">דורות <button data-gen="-1" aria-label="פחות דורות" ${state.gens<=3?'disabled':''}>−</button><b>${state.gens}</b><button data-gen="1" aria-label="יותר דורות" ${state.gens>=most?'disabled':''}>+</button></span><button class="chip" id="leads" aria-pressed="${state.leads}">קישורים לא מוכחים</button><button class="chip" data-panel="leads">השערות ומשבצות פתוחות</button><span class="small">${Object.entries(BR).filter(([k])=>drawn.has(k)).map(([k,v])=>`<span style="margin-inline-end:12px;white-space:nowrap"><span class="dot" style="background:var(--${k})"></span>${v}</span>`).join('')}</span></div></div>`;
+  const svg=$('svg',V),g=$('svg>g',V),pol=(r,a)=>[Math.cos(a)*r,-Math.sin(a)*r];let h='';const size={};
   const arc=(r0,r1,a0,a1)=>{const[x0,y0]=pol(r0,a0),[x1,y1]=pol(r1,a0),[x2,y2]=pol(r1,a1),[x3,y3]=pol(r0,a1),L=a1-a0>Math.PI?1:0;return`M${x0},${y0}L${x1},${y1}A${r1},${r1} 0 ${L} 0 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${L} 1 ${x0},${y0}Z`};
   for(const n of layout(state.gens)){
-    const low=n.low!=null,p=n.id&&P[n.id],[r0,r1]=low?[LOW[n.low],LOW[n.low+1]-2]:[R[n.gen],R[n.gen+1]-2],{a0,a1}=n,m=(a0+a1)/2,deg=m*180/Math.PI,rm=(r0+r1)/2,[cx,cy]=pol(rm,m);
+    const low=n.low!=null,p=n.id&&P[n.id],[r0,r1]=low?[LOW[n.low],LOW[n.low+1]-2]:[ring(n.gen),ring(n.gen+1)-2],{a0,a1}=n,m=(a0+a1)/2,deg=m*180/Math.PI,rm=(r0+r1)/2,[cx,cy]=pol(rm,m);
     const cl=low?p.link:P[n.child]?.link,lead=!!p&&!!cl&&cl.grade!=='Proven',show=p&&(state.leads||!lead),hatch=lead&&state.leads;
-    h+=`<path d="${arc(r0,r1,a0,a1)}" class="w ${show?'':'empty'} ${n.low===1?'mate':''}" ${show?`fill="${hatch?`url(#h-${p.branch||'other'})`:color(p)}" data-p="${p.id}"`:`data-slot="${n.child}|${n.side}"`} tabindex="0" role="button" aria-label="${show?esc(p.he):'משבצת פתוחה'}"/>`;
+    h+=`<path d="${arc(r0,r1,a0,a1)}" class="w ${show?'':'empty'} ${n.low===1?'mate':''}" ${show?`fill="${hatch?`url(#h-${p.branch||'other'})`:color(p)}" data-p="${p.id}"`:`data-slot="${n.child}|${n.side}"`} ${rm*(a1-a0)<16?`style="stroke-width:${(rm*(a1-a0)/10).toFixed(2)}"`:''} tabindex="0" role="button" aria-label="${show?esc(p.he):'משבצת פתוחה'}"/>`;
     if(n.mother)h+=`<path d="${arc(r0,r0+9,a0,a1)}" fill="${color(P[n.mother])}" pointer-events="none"/>`;
     const chord=2*rm*Math.sin((a1-a0)/2),radial=low?n.low===2||chord<(home?0:74):chord<92,rot=radial?(Math.abs(deg)>90?180-deg:-deg):low?-90-deg:90-deg,max=radial?r1-r0-14:chord-12,thick=radial?chord:r1-r0;
     if(show){const W=low?(home?(D.dropSurname&&p.he.endsWith(' '+D.dropSurname)?p.he.slice(0,-D.dropSurname.length-1):p.he):bare(p.he)):p.short||p.he,lines=!radial&&W.length*9>max?W.split(' ').reduce((a,w)=>{const l=a[a.length-1];l&&(l+' '+w).length*8.5<max?a[a.length-1]=l+' '+w:a.push(w);return a},[]):[W];
-      let fs=Math.min(low?17:21-n.gen,max/(Math.max(...lines.map(l=>l.length))*.52));if(radial)fs=Math.min(fs,thick/2.6);
+      let fs=Math.min(low?17:Math.max(11,21-n.gen),max/(Math.max(...lines.map(l=>l.length))*.52));if(radial)fs=Math.min(fs,thick/2.6);size[p.id]=fs;
       const sub=n.low===1?'':yrs(p),sn=low||radial?0:sibs(p).filter(q=>same(p,q)).length,oth=!low&&n.gen>1?kids(p.id).filter(k=>!k.parents.includes(n.mate)).length:0;
       const all=[...lines.map(l=>[l,'',fs]),...(sub?[[sub,'d',Math.min(fs*.8,max/(sub.length*.5))]]:[]),...(sn?[[`ועוד ${sn===1?'אח/ות':sn+' אחים ואחיות'}`,'d',Math.min(fs*.72,12)]]:[]),...(oth&&!radial?[['נישואים קודמים:','d',11],[`${oth} בנים`,'d',11]]:[])];
-      const lh=Math.min(fs*1.2,(thick-8)/all.length),top=-(all.length-1)*lh/2+fs*.33;
+      const lh=Math.min(fs*1.2,(thick-Math.min(8,thick*.2))/all.length),top=-(all.length-1)*lh/2+fs*.33;
       if(hatch){const w=Math.min(max+6,Math.max(...all.map(([s,,f])=>s.length*f*.55))+10);h+=`<rect x="${-w/2}" y="${top-fs}" width="${w}" height="${all.length*lh+4}" rx="4" fill="#f6f1e7dd" pointer-events="none" transform="translate(${cx},${cy}) rotate(${rot})"/>`}
       h+=`<g transform="translate(${cx},${cy}) rotate(${rot})">${all.map(([s,c,f],j)=>`<text class="${c}" y="${top+j*lh}" font-size="${f}" ${c?'':'font-weight="700"'}>${esc(s)}</text>`).join('')}</g>`}
-    else h+=`<g class="et" transform="translate(${cx},${cy}) rotate(${rot})"><text class="d" y="4" font-size="${Math.min(12,max/5)}" opacity=".75">לא ידוע</text></g>`;
+    else h+=`<g class="et" transform="translate(${cx},${cy}) rotate(${rot})"><text class="d" y="4" font-size="${Math.min(12,max/5,thick*.6)}" opacity=".75">לא ידוע</text></g>`;
   }
   const mid=(home?D.title:P[state.hub].he).replace(/,? (כנראה )?לבית .*/,'').split(' ').reduce((a,w)=>{const l=a[a.length-1];l&&(l+' '+w).length<14?a[a.length-1]=l+' '+w:a.push(w);return a},[]),lines=home?['הורים למעלה','ילדים למטה']:[P[state.hub].years,kids(state.hub).length?'':'אין ילדים באילן'].filter(Boolean);
   h+=`<circle class="w" r="88" fill="${home?'var(--self)':color(P[state.hub])}" tabindex="0" role="button" data-union aria-label="${esc(mid.join(' '))}"/>${mid.map((s,n)=>`<text y="${-4-(mid.length-1-n)*22}" font-size="${home?20:18}" font-weight="700">${esc(s)}</text>`).join('')}${lines.map((s,n)=>`<text class="d" y="${18+n*17}" font-size="13">${esc(s)}</text>`).join('')}`;
   g.innerHTML=h;
   /* fits what is really drawn. In snapshot mode the open slots are hidden, so the people fill the screen */
   const fit=()=>{const w=svg.clientWidth,H=svg.clientHeight,wide=w>760,sn=document.body.classList.contains('snap'),b=g.getBBox(),top=sn?12:wide?74:120,bot=sn?12:wide?20:120,side=sn?24:wide?60:16,av=H-top-bot,k=Math.min((w-side)/b.width,av/b.height);return{k,x:w/2-(b.x+b.width/2)*k,y:top+av/2-(b.y+b.height/2)*k}};
-  const t={...fit(),min:.15,max:6};Z=panzoom(svg,g,t);Z.reset=()=>Z.go(fit());
-  Z.focus=id=>{const e=$(`[data-p="${id}"]`,g);if(!e)return false;$$('.hit',g).forEach(x=>x.classList.remove('hit'));e.classList.add('hit');const b=e.getBBox(),k=1.7;Z.go({k,x:svg.clientWidth*.6-(b.x+b.width/2)*k,y:svg.clientHeight/2-(b.y+b.height/2)*k});return true};
+  const f0=fit(),t={...f0,min:Math.min(.15,f0.k/2),max:Math.max(6,16/Math.min(...Object.values(size)))};Z=panzoom(svg,g,t);Z.reset=()=>Z.go(fit());
+  Z.focus=id=>{const e=$(`[data-p="${id}"]`,g);if(!e)return false;$$('.hit',g).forEach(x=>x.classList.remove('hit'));e.classList.add('hit');const b=e.getBBox(),k=Math.max(1.7,12/size[id]||0);Z.go({k,x:svg.clientWidth*.6-(b.x+b.width/2)*k,y:svg.clientHeight/2-(b.y+b.height/2)*k});return true};
   $('#leads').onclick=()=>{state.leads=!state.leads;tree()};$$('[data-gen]').forEach(b=>b.onclick=()=>{state.gens+=+b.dataset.gen;tree()});
 }
 
@@ -318,15 +322,15 @@ function person(id,tab='story'){
     family:()=>(p.brief?`<p class="mute">בתצוגה הזאת מוצגים רק השם והקשרים המשפחתיים.</p>`:'')+row('הורים',(p.parents||[]).filter(Boolean).map(i=>P[i]))+(p.link?`<p class="small">${grade(p.link.grade,p.link.basis)} ${esc(p.link.why)}</p>`:'')+unions(id).map(([o,ks],i,a)=>`<div class="union">${o?row(a.length>1?`נישואים, משפחה ${i+1} מתוך ${a.length}`:'בן או בת הזוג',[P[o]]):''}${row(o?'הילדים שלהם':'ילדים',ks)}</div>`).join('')+row('אחים ואחיות',sibs(p).filter(q=>same(p,q)))+row('אחים מצד האב',sibs(p).filter(q=>!same(p,q)&&q.parents[0]&&q.parents[0]===p.parents[0]))+row('אחים מצד האם',sibs(p).filter(q=>!same(p,q)&&q.parents[1]&&q.parents[1]===p.parents[1])),
     sources:()=>srcOf(id).length?sbtns(srcOf(id).map(s=>s.id)):'<p class="mute">אין מקורות להצגה.</p>',
     notes:()=>(p.notes||[]).map(n=>`<p>${esc(n)}</p>`).join('')||'<p class="mute">אין הערות.</p>'};
-  panel(`<div class="phead"><div class="av" style="background:${color(p)}">${esc(ini)}</div><div><h2>${esc(p.he)}</h2><div class="mute small" dir="auto">${esc(p.lat)}</div>${state.hub&&relTo(state.hub,id)?`<div class="rel">${id===state.hub?'':`<span class="mute">ביחס ל${esc(plain(state.hub))}:</span> `}${esc(relTo(state.hub,id))}</div>`:''}<div>${esc(facts(p))}</div><div class="mute">${esc(yrs(p))}</div></div></div><div class="bar3"><button class="chip" data-hub="${id}">גלגל סביב המשפחה הזאת</button><button class="chip" data-fam="${id}">הצגה בכל המשפחה</button>${D.input?`<button class="chip" data-note="${id}">הוספת מידע</button>`:''}${layout(7,D.union).some(n=>n.id===id)?`<button class="chip" data-show="${id}">סימון באילן</button>`:''}</div><div class="tabs" role="tablist">${[['story','סיפור'],['family','משפחה'],['sources','מקורות'],['notes','הערות']].filter(([k])=>!p.brief||k==='family').map(([k,v])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}" data-id="${id}">${v}</button>`).join('')}</div>${T[tab]()}`);
+  panel(`<div class="phead"><div class="av" style="background:${color(p)}">${esc(ini)}</div><div><h2>${esc(p.he)}</h2><div class="mute small" dir="auto">${esc(p.lat)}</div>${state.hub&&relTo(state.hub,id)?`<div class="rel">${id===state.hub?'':`<span class="mute">ביחס ל${esc(plain(state.hub))}:</span> `}${esc(relTo(state.hub,id))}</div>`:''}<div>${esc(facts(p))}</div><div class="mute">${esc(yrs(p))}</div></div></div><div class="bar3"><button class="chip" data-hub="${id}">גלגל סביב המשפחה הזאת</button><button class="chip" data-fam="${id}">הצגה בכל המשפחה</button>${D.input?`<button class="chip" data-note="${id}">הוספת מידע</button>`:''}${layout(Infinity,D.union).some(n=>n.id===id)?`<button class="chip" data-show="${id}">סימון באילן</button>`:''}</div><div class="tabs" role="tablist">${[['story','סיפור'],['family','משפחה'],['sources','מקורות'],['notes','הערות']].filter(([k])=>!p.brief||k==='family').map(([k,v])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}" data-id="${id}">${v}</button>`).join('')}</div>${T[tab]()}`);
 }
 function leadsPanel(){const F=feed(),leads=D.leads.filter(l=>inFeed(l,F)),slots=D.slots.filter(s=>inFeed({id:s.child},F));panel(`<h2>השערות</h2>${FEEDS.length>1?`<p><strong>${esc(F.title)}</strong></p>`:''}<p class="mute">מועמדים שלא הוכחו. הם לא חלק מהאילן עד שיימצא מסמך שמכריע.</p>${leads.map(l=>`<div class="ev"><strong>${esc(l.claim)}</strong> ${grade(l.grade)}<p class="small"><b>זהירות:</b> ${esc(l.caution)}<br><b>מה יכריע:</b> ${esc(l.settle)}</p>${(l.people||[]).length?`<div class="who">${l.people.map(pbtn).join('')}</div>`:''}${sbtns(l.sources)}</div>`).join('')}<h2 style="margin-top:24px">משבצות פתוחות</h2>${slots.length?'':'<p class="mute">אין כרגע.</p>'}${slots.map(s=>`<div class="ev"><strong>${esc(s.slot)}</strong><p class="small">${esc(s.next)}</p></div>`).join('')}`)}
 /* draw the wheel around this person; '' goes back to the family's own wheel */
-function wheel(id){state.feed=null;state.hub=id&&id!==D.union.parent?id:null;state.gens=state.hub?Math.min(7,Math.max(3,1+Math.max(...layout(7).filter(n=>n.id&&n.gen).map(n=>n.gen)))):D.gens||5;location.hash='tree';render('tree')}
+function wheel(id){state.feed=null;state.hub=id&&id!==D.union.parent?id:null;state.gens=state.hub?depth():opening();location.hash='tree';render('tree')}
 /* mark someone in the wheel; if they are not in it, move to their own */
 function show(id){
-  const n=layout(7,D.union).find(n=>n.id===id);if(!n)return wheel(id);state.hub=state.feed=null;
-  if(n.gen)state.gens=Math.max(state.gens,n.gen);location.hash='tree';render('tree');requestAnimationFrame(()=>Z.focus(id));
+  const n=layout(Infinity,D.union).find(n=>n.id===id);if(!n)return wheel(id);state.hub=state.feed=null;
+  state.gens=Math.max(state.gens||opening(),n.gen?n.gen+1:0);location.hash='tree';render('tree');requestAnimationFrame(()=>Z.focus(id));
 }
 /* search */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f"'׳״]/g,'').replace(/ł/g,'l');

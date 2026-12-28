@@ -28,7 +28,7 @@ python3 tools/privacy-audit.py --deny LIST            look for private details b
 ## Data files (`site/data/`)
 | File | Main fields |
 |---|---|
-| `meta.json` | `id` (the folder name), `title`, `round`, `branches` (name and colour), `union` (who the wheel is drawn around), `rules` |
+| `meta.json` | `id` (the folder name), `title`, `round`, `branches` (name and colour), `union` (who the wheel is drawn around), `rules`. Optional `gens`: open the wheel with fewer rings. Without it the wheel shows every generation in the data |
 | `people.json` | `id`, `he` (name shown), `lat` (Latin name), `living`, `parents` [father, mother], `spouses`, `branch`, `sex`, `years`, `story`, `notes`, `aka`, `link` {`grade`, `why`, `basis`} for the tie to the parents |
 | `events.json` | `id`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dateLabel`, `title`, `people`, `place`, `sources`, `grade`, `type`, `text`, `story` |
 | `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how` |

@@ -33,6 +33,20 @@ More: [how it is built](MULTI-FAMILY.md) · [research method](docs/METHOD.md) ·
 
 **איך מתחילים:** משכפלים את המאגר (clone), פותחים את התיקייה ב־Claude Code או בסוכן דומה, וכותבים לו: "קרא את START-HERE.md ועזור לי להקים את זה למשפחה שלי".
 
+**מה צריך:** Git, ‏Node 18 ומעלה ו־Python 3.9 ומעלה. ב־Windows משתמשים ב־WSL או ב־Git Bash.
+
+**רוצים קודם להסתכל?** מריצים את הבדיקות, ואז פותחים בדפדפן את `sites/example/index.html`:
+
+<div dir="ltr">
+
+```
+bash tools/test-all.sh
+```
+
+</div>
+
+בסוף צריך להופיע `ALL TESTS PASSED`.
+
 **חשוב:** לא לעשות fork. עותק כזה של מאגר ציבורי הוא ציבורי, והמידע על המשפחה שלכם צריך להישאר פרטי.
 
 כל האנשים, המקומות והמסמכים בדוגמאות הם בדיוניים.
