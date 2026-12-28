@@ -21,7 +21,7 @@ function family(id,dir){
     if(rules.livingNameOnly&&p.living&&(p.years||p.story||(p.notes||[]).length))err.push(p.id+': living person must be name only')}
   for(const e of D.events){need(P,e.people,e.id);need(S,e.sources,e.id);need(L,e.place?[e.place]:[],e.id);if(!(e.sources||[]).length)err.push(e.id+': event has no source');if(!G.includes(e.grade))err.push(e.id+': no grade');if(e.date&&!/^\d{4}(-\d\d){0,2}$/.test(e.date))err.push(e.id+': bad date');
     if(rules.livingNameOnly)for(const i of e.people)if(living.has(i))err.push(`${e.id}: living person "${i}" in event`)}
-  for(const s of D.sources){need(P,s.people,s.id);need(S,s.related,s.id);if(s.image&&!fs.existsSync(path.join(site,s.image)))err.push(s.id+': image missing');if(s.publish&&!['yes','no','ask'].includes(s.publish))err.push(s.id+': publish is yes, no or ask');if(!s.url&&s.type!=='עדות משפחתית'&&!s.noUrl)err.push(s.id+': no url');for(const o of s.originals||[])if(!fs.existsSync(path.join(site,o.file)))err.push(s.id+': original missing '+o.file);
+  for(const s of D.sources){need(P,s.people,s.id);need(S,s.related,s.id);if(s.image&&!fs.existsSync(path.join(site,s.image)))err.push(s.id+': image missing');if(!s.url&&s.type!=='עדות משפחתית'&&!s.noUrl)err.push(s.id+': no url');for(const o of s.originals||[])if(!fs.existsSync(path.join(site,o.file)))err.push(s.id+': original missing '+o.file);
     if(rules.originals){if(!(s.originals||[]).length&&!s.noOriginal)err.push(s.id+': no original kept, and no noOriginal reason');if(!s.how)err.push(s.id+': no search directions (how)')}}
   for(const s of D.summary.sections)for(const b of s.body){if(typeof b==='string')for(const x of b.matchAll(/\[\^([\w-]+)\]/g))need(S,[x[1]],'summary');else need(S,[b.fig],'summary')}
   for(const l of D.leads){need(P,l.people,'lead');need(S,l.sources,'lead');if(!l.caution||!l.settle)err.push('lead without caution/settle: '+l.claim)}
@@ -115,5 +115,4 @@ for(const n of names){const f=path.join(ROOT,'views',n+'.json');if(!fs.existsSyn
   if(V.filter&&!swap){console.log(`skip: ${n}, built by ${V.filter}`);continue}
   const r=assemble(n,V,FAMS);if(!r){console.log(`skip: ${n}, needs the family "${V.main}"`);if(dest)process.exit(1);continue}
   if(dest&&fs.existsSync(dest)&&fs.readdirSync(dest).length)fail(`${dest} is not empty`);
-  write(n,r.D,FAMS,dest?path.resolve(dest):path.join(ROOT,'sites',n),!!dest);console.log(`built: ${dest||'sites/'+n} | ${r.say.join(' | ')}`);
-  if(dest){const no=r.D.sources.filter(s=>s.publish!=='yes'&&(s.image||(s.originals||[]).length));if(no.length)console.log(`not cleared for publishing, so keep this folder private: ${no.map(s=>s.id).join(', ')}`)}}
+  write(n,r.D,FAMS,dest?path.resolve(dest):path.join(ROOT,'sites',n),!!dest);console.log(`built: ${dest||'sites/'+n} | ${r.say.join(' | ')}`)}

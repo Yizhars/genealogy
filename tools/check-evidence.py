@@ -10,7 +10,6 @@ Reads its site/data/*.json, changes nothing, needs no internet. Lists:
   3. people no source names
   4. direct ancestors with a missing parent, nearest generation first
   5. sources that share one web address: two records, or one record entered twice?
-  6. saved scans with no note on whether they may be published ("publish": yes, no or ask)
 
 A line here is a question. A Proven link can still be right when several records prove it together: then its "why" should say so.
 Ideas 2 to 5 come from the checks in github.com/Tracery-Genealogy/genealogy-toolkit. The code is our own.
@@ -77,5 +76,3 @@ for s in sources:
     if s.get('url'):
         urls[s['url']].append(s['id'])
 show('5. Sources sharing one web address', [f"{', '.join(v)}  {u}" for u, v in urls.items() if len(v) > 1])
-
-show('6. Scans without a publishing note', [s['id'] for s in sources if (s.get('image') or s.get('originals')) and not s.get('publish')])

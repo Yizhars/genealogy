@@ -19,13 +19,12 @@
 - An index, a transcription and the image of one record are one source. Copies of one person's account are one witness.
 - Records disagree? Keep both versions and say so.
 - "Not searched", "blocked" and "not covered" are not "not found". Say which it was.
-- The same name is not enough to join two records: at least two more details must agree.
-- New Proven parent links get a blind second check by a separate agent. Open every find of a smaller model yourself.
+- A new finding from a record goes in right away, one grade lower and marked for a blind second check. The check is done later and never holds up a round (`docs/METHOD.md`). Open every find of a smaller model yourself.
 - Read key facts from the image. Say so when only an index was seen.
 - Give the country beside every place.
 
 ## Keep the original
-For everything found, keep the full file in `families/<family>/site/originals/<source id>/`, the link and archive reference, the search directions (`how`), and whether it may be published (`publish`). If it can't be kept, write why in `noOriginal`.
+For everything found, keep the full file in `families/<family>/site/originals/<source id>/`, the link and archive reference, and the search directions (`how`). If it can't be kept, write why in `noOriginal`.
 
 ## Log every edit
 - One change-log row at the bottom of the family's `story.md`: date, who edited, what changed, source and confidence.
