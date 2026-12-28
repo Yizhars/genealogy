@@ -97,3 +97,6 @@ mark{background:#8a6a2a66;color:inherit;border-bottom:1px dashed}.side .chip{bac
 .moreL::after{content:"‹";left:0;margin-right:-44px;justify-items:start;padding-left:4px;background:linear-gradient(to right,var(--bar,var(--card)) 60%,#fcf9f200)}
 .moreR::before{content:"›";right:0;margin-left:-44px;justify-items:end;padding-right:4px;background:linear-gradient(to left,var(--bar,var(--card)) 60%,#fcf9f200)}
 .treeTop.moreL::after{left:-10px}.treeTop.moreR::before{right:-10px}#switch.moreL::after{left:-4px}#switch.moreR::before{right:-4px}}
+/* marks beside a fact */
+.mk{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}.mk .q{color:#a0522d;cursor:help}.si{padding:3px;line-height:0;color:#6a4e1e;border-radius:4px}.si:hover{background:#efe7d7}.lf{white-space:nowrap;margin-inline-end:10px}.asw{margin-top:2px}.cell{text-align:right}
+@media(max-width:760px){.tabs{flex-wrap:wrap}.tabs button{padding-inline:7px}}

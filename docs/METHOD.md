@@ -16,21 +16,52 @@
 1. **Start from the living and go back one generation at a time.** Talk to the oldest relatives first.
 2. **The weakest link comes first.** Everyone above an uncertain parent link is uncertain too. `python3 tools/weakest-link.py` ranks them.
 3. **A record that proves a parent existed doesn't prove the link.** It has to name child and parent together.
-4. **Index, then image.** An index tells you where to look. Read names, dates and relationships from the image.
-5. **Count witnesses, not copies.** A tree, a book and a site repeating one person's account are one source.
-6. **Ask what a date marks:** birth or baptism, death or burial, event or registration. Check which calendar the register used.
-7. **Stuck? Widen out:** brothers and sisters, witnesses, neighbours, the next town, a wider range of years.
-8. **Unproven candidates go in `leads.json`,** with a caution and the record that would settle it. They are not part of the tree.
-9. **Look for faces and stories,** not only names and dates: photos, letters, school and work records, newspapers.
+4. **Same name is not same person.** Link two records only if at least **two more details** agree: age, parents, spouse, place or occupation. One of them contradicts? Keep them apart, and add the other person to `DEAD-ENDS.md`.
+5. **Index, then image.** An index tells you where to look. Read names, dates and relationships from the image.
+6. **Count witnesses, not copies.** A tree, a book and a site repeating one person's account are one source.
+7. **Ask what a date marks:** birth or baptism, death or burial, event or registration. Check which calendar the register used.
+8. **Stuck? Look sideways:** brothers and sisters, godparents, witnesses, neighbours, other marriages, the next town, a wider range of years. Follow an address or an occupation from one record to the next.
+9. **Unproven candidates go in `leads.json`,** with a caution and the record that would settle it. They are not part of the tree.
+10. **Look for faces and stories,** not only names and dates: photos, letters, school and work records, newspapers.
+11. **History needs a source too.** A war, an epidemic or an expulsion goes into someone's story only with a source that it reached their town while they were there. Never invent what they felt.
+
+## Find the right book
+Before searching, answer these for the exact place **and** year, and write the answer in the task's `note.md`:
+1. Which country, province and district was it in then? Borders and names moved.
+2. Which parish, church, community or registry office kept its records then? A small place often belonged to the next town, and the parish could change.
+3. When did civil registration start there? Before that, look for religious registers. After it, look for both.
+4. Which archive holds that book today, and under which place name?
+
+**No index?** Find the book in the catalogue by place, not by surname. Then browse page by page around the expected dates. Many books have a name list at the end of each year. Write down which pages you read.
+
+## Search like a local
+- Use the language and script of the record: the local spelling, the old alphabet, the local form of the first name.
+- Search by place and year **with no name at all**, and read the list.
+- Look for the words a clerk would write: "son of", "widow", the occupation, the village.
+
+## Read the whole record
+1. **Transcribe** word for word in the original language, in `quote`. Mark what you can't read `[?]`, and list doubtful words in `uncertain`.
+2. **Translate** separately, in `translation`. Don't correct or explain there.
+3. **Record everyone named**, not only your relative: godparents, witnesses, who reported the death, the clergyman, and each one's age, occupation, address and tie to the family. List those who are in the tree in `people`.
+4. Add an event of type `residence` or `occupation` for each address or trade, with the original words in `asWritten`.
+5. Note whether the scan **may be published**: `publish` is `yes`, `no` or `ask`, with the reason or terms in `publishNote`.
+
+## Blind second check
+Do this for every new `Proven` parent link, and for any reading that a link depends on.
+- A **separate agent** reads the image or original without seeing the first reading, the expected name or the reasoning. Ask it "what does this record say?", not "is this him?".
+- Compare. Do they differ? Read again, keep both readings, and lower the grade until it is settled.
+- **A smaller, cheaper model browsed the books?** Its finds are only pointers. The main agent opens every one itself before using it.
+- No second agent available? Read it again in a fresh session, and write that the check was not independent.
 
 ## Before you write "not found"
 1. Search for someone you know is there, in the same place and years. Nothing? Then the index doesn't cover it.
 2. Try other spellings: `python3 tools/name-variants.py SURNAME FIRSTNAME`. Add forms you meet to the family's `names.json`.
-3. Try first names in the other languages of the place, women under maiden and married names, and the first name with a year and place but no surname.
-4. Write what you searched in `DEAD-ENDS.md`: where, which years, which spellings.
+3. Try women under maiden and married names, and the first name with a year and place but no surname.
+4. Write what you searched in `DEAD-ENDS.md`, part 3: where, which years, which spellings.
+5. **Couldn't open it?** That is "could not reach", part 4: the exact archive, fond or book, the years, and what blocked you.
 
 ## Closing a link
-Write a short proof brief in `research/round-NN/verification.md`: the claim, each source and what it says, what speaks against it, and why the grade is right.
+The blind second check comes first. Write a short proof brief in `research/round-NN/verification.md`: the claim, each source and what it says, what speaks against it, and why the grade is right.
 
 ## Where to look
 "Checked by people" says who made the searchable entries. Entries read by a computer have more mistakes, but **every index can be wrong: open the image.** Terms change; this was written in December 2026.
@@ -57,3 +88,5 @@ Write a short proof brief in `research/round-NN/verification.md`: the claim, eac
 Read each site's terms first, and note in `research/accounts.md` whether automation is allowed.
 
 Good further guides: [autoresearch-genealogy](https://github.com/mattprusak/autoresearch-genealogy) and [genealogy-toolkit](https://github.com/Tracery-Genealogy/genealogy-toolkit). Where they differ from `AGENTS.md`, `AGENTS.md` wins.
+
+Several of these rules follow a research process [shared by Arthur Duarte](https://x.com/arthrduarte/status/2137399837968457980).

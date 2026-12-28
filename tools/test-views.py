@@ -7,7 +7,7 @@
 Works separately from the builder: takes the text of every story, note, event, document and lead that a view
 should leave out, and looks for it in the finished site. No internet, no packages.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,8 +53,12 @@ for f in sorted((ROOT / 'views').glob('*.json')):
                     found.append(f'{name}:{p["id"]} is living, and years are shown')
         for kind in ('events', 'sources', 'leads'):
             for x in F[kind]:
-                keys = [x.get(k) for k in ('title', 'text', 'summary', 'quote', 'translation', 'facts', 'how', 'informant', 'claim', 'caution', 'settle')]
+                keys = [x.get(k) for k in ('title', 'text', 'summary', 'quote', 'translation', 'facts', 'how', 'informant', 'asWritten', 'claim', 'caution', 'settle')]
                 (allowed if full(x.get('people')) else secret).update(texts(keys))
+        ends = ROOT / 'families' / name / 'DEAD-ENDS.md'
+        cells = [re.sub(r'\*\*|~~|`', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', c)).strip() for l in (ends.read_text(encoding='utf-8').splitlines() if ends.exists() else [])
+                 if l.startswith('|') and not re.fullmatch(r'[\s:|-]+', l) for c in l.strip('|').split('|')]
+        (allowed if all(v == 'full' for v in level.values()) else secret).update(cells)
         if not all(v == 'full' for v in level.values()):
             secret.update(texts([[b for s in F['summary']['sections'] for b in s['body'] if isinstance(b, str)], [[u['title'], u['summary'], [c['text'] for c in u['changes']]] for u in F['updates']]]))
         parts.append((name, allowed, secret))

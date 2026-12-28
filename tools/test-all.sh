@@ -6,6 +6,7 @@ bad=0; pids=()
 python3 tools/test-views.py & pids+=($!)
 node tools/test-relations.mjs & pids+=($!)
 node tools/test-wheel.mjs & pids+=($!)
+node tools/test-clues.mjs & pids+=($!)
 python3 tools/test-privacy-audit.py & pids+=($!)
 bash tools/test-update.sh & pids+=($!)
 for f in families/*/site/data/meta.json; do n=${f#families/}; python3 tools/name-variants.py --test --family "${n%%/*}" & pids+=($!); done

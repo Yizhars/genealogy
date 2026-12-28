@@ -66,13 +66,13 @@ To add a second family later, run the same command without `--replace-examples`,
 | The picture shown on the site | `families/FAMILY/site/images/` |
 | Facts | `families/FAMILY/site/data/*.json` |
 | Open work | `BACKLOG.md` |
-| Ruled out, or searched and not found | `DEAD-ENDS.md` |
+| Ruled out, searched and not found, or could not be reached | `DEAD-ENDS.md` |
 | The family's document and its edit log | `story.md` |
 
 Photograph papers flat, whole, both sides. Keep the original file name in the note.
 
 ## 6. Grade the evidence
-`Proven`, `Probable`, `Possible`, `Unresolved`, `Disproven`. In short: a record you read is usually Proven, an index Probable, hearsay Possible. Family testimony is welcome, with the speaker named. Full rules: `docs/METHOD.md`. **Never fill a gap with a guess.**
+`Proven`, `Probable`, `Possible`, `Unresolved`, `Disproven`. In short: a record you read is usually Proven, an index Probable, hearsay Possible. Family testimony is welcome, with the speaker named. Full rules: `docs/METHOD.md`. **Never fill a gap with a guess.** The site marks every uncertain fact with a ?, links each fact to its source, and lists what is still open in each person's "Clues" tab.
 
 ## 7. Log every edit
 - **`story.md`, bottom:** date, who edited, what changed, source and confidence.

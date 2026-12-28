@@ -102,5 +102,59 @@
   "text": "",
   "story": false,
   "basis": "firsthand"
+ },
+ {
+  "id": "e7",
+  "date": "1931",
+  "dateLabel": "1931",
+  "title": "נגר",
+  "people": [
+   "amos"
+  ],
+  "place": "example-village",
+  "sources": [
+   "birth-tamir"
+  ],
+  "grade": "Proven",
+  "type": "occupation",
+  "text": "",
+  "story": false,
+  "asWritten": "Amos Dugmai, carpenter"
+ },
+ {
+  "id": "e8",
+  "date": "1931",
+  "dateLabel": "1931",
+  "title": "כפר הדוגמה",
+  "people": [
+   "amos"
+  ],
+  "place": "example-village",
+  "sources": [
+   "birth-tamir"
+  ],
+  "grade": "Proven",
+  "type": "residence",
+  "text": "",
+  "story": false,
+  "asWritten": "Example Village"
+ },
+ {
+  "id": "e9",
+  "date": "1971",
+  "dateLabel": "1971",
+  "title": "נמל לדוגמה",
+  "people": [
+   "amos"
+  ],
+  "place": "sample-harbor",
+  "sources": [
+   "grave-amos"
+  ],
+  "grade": "Possible",
+  "type": "residence",
+  "text": "נקבר שם. זה עוד לא מוכיח שגר שם.",
+  "story": false,
+  "asWritten": "Sample Harbor"
  }
 ]

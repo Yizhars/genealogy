@@ -4,7 +4,7 @@
 //   node tools/build.mjs example --export DIR a complete folder that works on its own (for a server or a USB stick)
 // A view (views/<name>.json) says which families appear and how much of each: "full", "names" or "hide".
 // What a view leaves out is never written to its site. See MULTI-FAMILY.md.
-import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';import {clues} from './clues.mjs';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),FAM=path.join(ROOT,'families'),PARTS=['meta','people','events','sources','places','leads','slots','summary','updates'];
 const G=['Proven','Probable','Possible','Unresolved','Disproven'],read=f=>JSON.parse(fs.readFileSync(f,'utf8')),fail=m=>{console.error(m);process.exit(1)};
 
@@ -21,7 +21,7 @@ function family(id,dir){
     if(rules.livingNameOnly&&p.living&&(p.years||p.story||(p.notes||[]).length))err.push(p.id+': living person must be name only')}
   for(const e of D.events){need(P,e.people,e.id);need(S,e.sources,e.id);need(L,e.place?[e.place]:[],e.id);if(!(e.sources||[]).length)err.push(e.id+': event has no source');if(!G.includes(e.grade))err.push(e.id+': no grade');if(e.date&&!/^\d{4}(-\d\d){0,2}$/.test(e.date))err.push(e.id+': bad date');
     if(rules.livingNameOnly)for(const i of e.people)if(living.has(i))err.push(`${e.id}: living person "${i}" in event`)}
-  for(const s of D.sources){need(P,s.people,s.id);need(S,s.related,s.id);if(s.image&&!fs.existsSync(path.join(site,s.image)))err.push(s.id+': image missing');if(!s.url&&s.type!=='עדות משפחתית'&&!s.noUrl)err.push(s.id+': no url');for(const o of s.originals||[])if(!fs.existsSync(path.join(site,o.file)))err.push(s.id+': original missing '+o.file);
+  for(const s of D.sources){need(P,s.people,s.id);need(S,s.related,s.id);if(s.image&&!fs.existsSync(path.join(site,s.image)))err.push(s.id+': image missing');if(s.publish&&!['yes','no','ask'].includes(s.publish))err.push(s.id+': publish is yes, no or ask');if(!s.url&&s.type!=='עדות משפחתית'&&!s.noUrl)err.push(s.id+': no url');for(const o of s.originals||[])if(!fs.existsSync(path.join(site,o.file)))err.push(s.id+': original missing '+o.file);
     if(rules.originals){if(!(s.originals||[]).length&&!s.noOriginal)err.push(s.id+': no original kept, and no noOriginal reason');if(!s.how)err.push(s.id+': no search directions (how)')}}
   for(const s of D.summary.sections)for(const b of s.body){if(typeof b==='string')for(const x of b.matchAll(/\[\^([\w-]+)\]/g))need(S,[x[1]],'summary');else need(S,[b.fig],'summary')}
   for(const l of D.leads){need(P,l.people,'lead');need(S,l.sources,'lead');if(!l.caution||!l.settle)err.push('lead without caution/settle: '+l.claim)}
@@ -30,7 +30,9 @@ function family(id,dir){
   if(D.updates[0]?.round!==m.round)err.push(`updates.json: no entry for round ${m.round}`);
   D.updates.forEach((u,i)=>{const w='update '+u.round;if(i&&u.round>=D.updates[i-1].round)err.push(w+': wrong order');if(!u.title||!u.summary||!/^\d{4}-\d\d-\d\d$/.test(u.date))err.push(w+': needs title, summary, date');for(const c of u.changes){need(P,c.people,w);need(S,c.sources,w)}need(P,u.newPeople,w);need(S,u.newSources,w)});
   for(const[k,f]of[['people','newPeople'],['sources','newSources']]){const n={};for(const u of D.updates)for(const i of u[f])n[i]=(n[i]||0)+1;for(const x of D[k])if(n[x.id]!==1)err.push(`updates.json: ${k} "${x.id}" listed as new ${n[x.id]||0} times, not once`)}
-  if(rules.noIdNumbers&&/\b\d{9}\b/.test(JSON.stringify(D.people)+JSON.stringify(D.events)))err.push('9-digit number found (possible ID number)');
+  // what was already checked about each person, from DEAD-ENDS.md, for the Clues tab
+  const ends=path.join(dir,'DEAD-ENDS.md'),nm=path.join(dir,'names.json'),hush=new Set([...living,...rules.maybeLiving||[]]);D.tried=fs.existsSync(ends)?clues(fs.readFileSync(ends,'utf8'),D.people,fs.existsSync(nm)?read(nm):{},Object.fromEntries(D.updates.map(u=>[u.round,u.date])),hush):{};
+  if(rules.noIdNumbers&&/\b\d{9}\b/.test(JSON.stringify(D.people)+JSON.stringify(D.events)+JSON.stringify(Object.values(D.tried).flat().map(r=>r.cells))))err.push('9-digit number found (possible ID number)');
   if(err.length)fail(`${id}: not built\n  `+err.join('\n  '));
   console.log(`ok: ${id}, ${D.people.length} people, ${D.events.length} events, ${D.sources.length} sources, ${D.leads.length} leads`);
   return{id,site,...D};
@@ -44,7 +46,7 @@ function cut(F,show,guest){
   if(typeof show!=='string')for(const b of Object.keys(show))if(b!=='*'&&!F.meta.branches[b])fail(`view: ${F.id} has no branch "${b}"`);
   const all=F.people.every(p=>lvl[p.id]==='full'),on=i=>lvl[i]&&lvl[i]!=='hide',full=a=>(a||[]).every(i=>lvl[i]==='full'),ref=i=>i&&on(i)?pre(i):null;
   const people=F.people.filter(p=>on(p.id)).map(p=>{const kin={parents:(p.parents||[]).map(ref),spouses:(p.spouses||[]).map(ref).filter(Boolean)};
-    if(lvl[p.id]==='full')return{...p,id:pre(p.id),branch:p.branch&&(guest?F.id+'--'+p.branch:p.branch),...kin};
+    if(lvl[p.id]==='full')return{...p,...(all&&F.tried[p.id]&&{tried:F.tried[p.id]}),...((F.meta.rules?.maybeLiving||[]).includes(p.id)&&{maybe:true}),id:pre(p.id),branch:p.branch&&(guest?F.id+'--'+p.branch:p.branch),...kin};
     // names only: who they are and how they connect. Living people: no years either.
     const q={id:pre(p.id),he:p.he,lat:p.lat,living:!!p.living||(F.meta.rules?.maybeLiving||[]).includes(p.id),...kin,branch:p.branch&&(guest?F.id+'--'+p.branch:p.branch),relation:guest?F.meta.title:'',brief:true};
     if(p.sex)q.sex=p.sex;if(!q.living&&p.years)q.years=p.years;if(p.link)q.link={grade:p.link.grade,...(p.link.basis?{basis:p.link.basis}:{}),why:''};return q});
@@ -113,4 +115,5 @@ for(const n of names){const f=path.join(ROOT,'views',n+'.json');if(!fs.existsSyn
   if(V.filter&&!swap){console.log(`skip: ${n}, built by ${V.filter}`);continue}
   const r=assemble(n,V,FAMS);if(!r){console.log(`skip: ${n}, needs the family "${V.main}"`);if(dest)process.exit(1);continue}
   if(dest&&fs.existsSync(dest)&&fs.readdirSync(dest).length)fail(`${dest} is not empty`);
-  write(n,r.D,FAMS,dest?path.resolve(dest):path.join(ROOT,'sites',n),!!dest);console.log(`built: ${dest||'sites/'+n} | ${r.say.join(' | ')}`)}
+  write(n,r.D,FAMS,dest?path.resolve(dest):path.join(ROOT,'sites',n),!!dest);console.log(`built: ${dest||'sites/'+n} | ${r.say.join(' | ')}`);
+  if(dest){const no=r.D.sources.filter(s=>s.publish!=='yes'&&(s.image||(s.originals||[]).length));if(no.length)console.log(`not cleared for publishing, so keep this folder private: ${no.map(s=>s.id).join(', ')}`)}}

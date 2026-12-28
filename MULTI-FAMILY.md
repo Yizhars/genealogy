@@ -32,13 +32,15 @@ bash tools/update-template.sh                         get a newer viewer and too
 |---|---|
 | `meta.json` | `id` (the folder name), `title`, `round`, `branches` (name and colour), `union` (who the wheel is drawn around), `rules`. Optional `gens`: open the wheel with fewer rings. Without it the wheel shows every generation in the data |
 | `people.json` | `id`, `he` (name shown), `lat` (Latin name), `living`, `parents` [father, mother], `spouses`, `branch`, `sex`, `years`, `story`, `notes`, `aka`, `link` {`grade`, `why`, `basis`} for the tie to the parents |
-| `events.json` | `id`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dateLabel`, `title`, `people`, `place`, `sources`, `grade`, `type`, `text`, `story` |
-| `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `informant` (who told it, shown beside the source), `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how` |
+| `events.json` | `id`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dateLabel`, `title`, `people`, `place`, `sources`, `grade`, `type` (`birth`, `marriage`, `death`, `burial`, `residence`, `occupation`, `other`), `text`, `story`, `asWritten` (the record's own words). The person born or deceased comes first in `people` |
+| `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `informant` (who told it, shown beside the source), `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how`, `publish` (`yes`, `no`, `ask`) and `publishNote` |
 | `places.json` | `id`, `he`, `orig`, `lat`, `lon` |
 | `leads.json` | Unproven candidates: `claim`, `grade`, `caution`, `settle`, `people`, `sources` |
 | `slots.json` | Missing parents: `child`, `parent` (0 father, 1 mother), `slot`, `next` |
 | `summary.json` | The written story. `[^source-id]` makes a footnote |
 | `updates.json` | What's new: one version per round, newest first |
+
+**The "Clues" tab** on a person's page is built by itself: missing parents and dates, `slots.json`, `leads.json`, index-only sources, uncertain links, and the rows of `DEAD-ENDS.md` that name the person, dated by their round. It is not shown for living people. The rows appear only on sites that show the whole family in full.
 
 Ids use letters, digits, `_` and single `-`. The source type `עדות משפחתית` means family testimony and needs no web address. The word `מפתח` (index) in `type` or `readFrom`, or `"notOpened": true`, marks an index.
 
