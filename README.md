@@ -23,6 +23,8 @@ To look around first, run `bash tools/test-all.sh` and open `sites/example/index
 - **Rules for AI agents:** never invent, keep originals, log every edit, ask before sharing.
 - **Privacy by default:** living people appear by name only, and each site shows only what you allow.
 
+**Your data stays in your own folder.** Git keeps every version; push to a private repository for a backup. Newer versions of the site and tools: `bash tools/update-template.sh`.
+
 More: [how it is built](MULTI-FAMILY.md) · [research method](docs/METHOD.md) · [rules for agents](AGENTS.md)
 
 <div dir="rtl">

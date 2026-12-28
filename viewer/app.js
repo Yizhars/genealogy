@@ -12,7 +12,8 @@ const sibs=p=>D.people.filter(q=>q!==p&&(q.parents||[]).some(x=>x&&(p.parents||[
 const evOf=id=>D.events.filter(e=>e.people.includes(id)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
 const srcOf=id=>D.sources.filter(s=>(s.people||[]).includes(id));
 const pbtn=id=>P[id]?`<button class="chip" data-p="${id}"><span class="dot" style="background:${color(P[id])}"></span>${esc(P[id].he)}</button>`:'';
-const sbtns=ids=>`<div class="srcs">${(ids||[]).filter(i=>S[i]).map(i=>`<button data-s="${i}">${esc(S[i].title)}</button>`).join('')||'<span class="mute small">אין מקור</span>'}</div>`;
+const told=s=>s.informant?'מפי '+s.informant:'';
+const sbtns=ids=>`<div class="srcs">${(ids||[]).filter(i=>S[i]).map(i=>`<button data-s="${i}">${esc(S[i].title)}${told(S[i])?` <span class="mute small">· ${esc(told(S[i]))}</span>`:''}</button>`).join('')||'<span class="mute small">אין מקור</span>'}</div>`;
 const yrs=p=>p.years||'';
 const same=(a,b)=>[0,1].every(i=>((a.parents||[])[i]||null)===((b.parents||[])[i]||null));
 /* children grouped by the other parent, so every marriage is its own group */
@@ -193,7 +194,7 @@ let order=D.sources.map(s=>s.id);
 function artifacts(){
   const F=feed(true),mine=D.sources.filter(s=>inFeed(s,F)),types=TYPES.filter(t=>mine.some(s=>s.type===t));if(!types.includes(state.type))state.type='';const list=mine.filter(s=>!state.type||s.type===state.type);order=list.map(s=>s.id);
   $('#view').innerHTML=`<div class="page"><h1>מסמכים ומקורות</h1>${feedBar(F,true)}<p class="mute">${list.length} מקורות${(n=>n?`, ${n} עם עותק מקורי שמור`:'')(list.filter(s=>(s.originals||[]).length).length)}</p><div class="bar"><button class="chip" data-gal="gallery" aria-pressed="${state.gal==='gallery'}">גלריה</button><button class="chip" data-gal="list" aria-pressed="${state.gal==='list'}">רשימה</button><select class="chip" id="type" aria-label="סוג מקור"><option value="">כל הסוגים</option>${types.map(t=>`<option ${t===state.type?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
-  ${state.gal==='gallery'?`<div class="gal">${list.map(s=>`<button data-s="${s.id}">${thumb(s)}<div class="serif">${esc(s.title)}</div><div class="mute small">${esc([s.type,s.date].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:`<div style="overflow:auto"><table><tr><th>מסמך</th><th>סוג</th><th>תאריך</th><th>ארכיון וסימול</th></tr>${list.map(s=>`<tr><td><button data-s="${s.id}">${esc(s.title)}</button></td><td>${esc(s.type)}</td><td>${esc(s.date)}</td><td>${esc([s.archive,s.ref].filter(Boolean).join(', '))}</td></tr>`).join('')}</table></div>`}</div>`;
+  ${state.gal==='gallery'?`<div class="gal">${list.map(s=>`<button data-s="${s.id}">${thumb(s)}<div class="serif">${esc(s.title)}</div><div class="mute small">${esc([s.type,s.date,told(s)].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:`<div style="overflow:auto"><table><tr><th>מסמך</th><th>סוג</th><th>תאריך</th><th>ארכיון וסימול</th></tr>${list.map(s=>`<tr><td><button data-s="${s.id}">${esc(s.title)}</button></td><td>${esc(s.type)}</td><td>${esc(s.date)}</td><td>${esc([s.archive,s.ref].filter(Boolean).join(', '))}</td></tr>`).join('')}</table></div>`}</div>`;
   $$('[data-gal]').forEach(b=>b.onclick=()=>{state.gal=b.dataset.gal;artifacts()});$('#type').onchange=e=>{state.type=e.target.value;artifacts()};
 }
 let cur=null;
@@ -202,7 +203,7 @@ function openSrc(id){
   let q=esc(s.quote);for(const u of s.uncertain||[])if(u)q=q.split(esc(u)).join(`<mark title="קריאה לא ודאית">${esc(u)}</mark>`);
   const rel=D.sources.filter(x=>x!==s&&((s.related||[]).includes(x.id)||(x.people||[]).some(p=>(s.people||[]).includes(p)))).slice(0,8);
   const v=$('#viewer');v.innerHTML=`<section class="stage"><div class="vbar"><button data-close>סגירה</button><button data-nav="-1">הקודם</button><button data-nav="1">הבא</button><span class="mute" dir="ltr">${i+1} / ${order.length}</span></div><div class="im">${s.image?`<img src="${esc(s.image)}" alt="${esc(s.title)}">`:`<div style="max-width:52ch;text-align:center">${(s.originals||[]).length?`<p class="serif" style="font-size:22px">העותק השמור</p>${s.originals.map(o=>`<p><a href="${esc(o.file)}" target="_blank" rel="noopener noreferrer">${esc(o.label)}</a></p>`).join('')}`:`<p class="serif" style="font-size:22px">${s.noOriginal?'אין עדיין עותק שמור':'אין תמונה'}</p><p class="mute">${esc(s.noOriginal||s.readFrom||'')}</p>`}</div>`}</div><div class="cap"><div class="serif">${esc(s.title)}</div><div class="mute small">${esc([s.date,s.archive,s.ref,s.imageNo&&'תמונה '+s.imageNo].filter(Boolean).join(' · '))}</div></div></section>
-  <section class="side"><h2>${esc(s.title)}</h2>${s.titleOrig?`<p class="mute" dir="auto">${esc(s.titleOrig)}</p>`:''}<h3>בקצרה</h3><p>${esc(s.summary)}</p>${(s.facts||[]).length?`<h3>פרטים עיקריים</h3><ul>${s.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+  <section class="side"><h2>${esc(s.title)}</h2>${s.titleOrig?`<p class="mute" dir="auto">${esc(s.titleOrig)}</p>`:''}${s.informant?`<p><strong>מי סיפר/ה:</strong> ${esc(s.informant)}</p>`:''}<h3>בקצרה</h3><p>${esc(s.summary)}</p>${(s.facts||[]).length?`<h3>פרטים עיקריים</h3><ul>${s.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
   ${s.quote?`<h3>תעתיק</h3><div class="orig" dir="auto">${q}</div>${(s.uncertain||[]).length?'<p class="mute small">מילים מסומנות: קריאה לא ודאית</p>':''}`:''}${s.translation?`<h3>תרגום</h3><p>${esc(s.translation)}</p>`:''}
   ${s.readFrom?`<p class="mute small">נקרא מתוך: ${esc(s.readFrom)}</p>`:''}${(s.originals||[]).length?`<h3>המקור השמור אצלנו</h3><ul>${s.originals.map(o=>`<li><a href="${esc(o.file)}" target="_blank" rel="noopener noreferrer">${esc(o.label)}</a> <span class="mute small" dir="ltr">${esc(o.file.split('.').pop().toUpperCase())}</span></li>`).join('')}</ul>`:s.noOriginal?`<h3>המקור השמור אצלנו</h3><p class="mute">${esc(s.noOriginal)}</p>`:''}${s.how?`<h3>איך מוצאים אותו</h3><p>${esc(s.how)}</p>`:''}${/^https?:/.test(s.url||'')?`<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">פתיחה באתר המקור</a></p>`:''}
   ${(s.people||[]).length?`<h3>אנשים</h3><div class="who">${s.people.map(pbtn).join('')}</div>`:''}${rel.length?`<h3>מסמכים קשורים</h3>${sbtns(rel.map(r=>r.id))}`:''}</section>`;
@@ -252,7 +253,7 @@ function summary(){
   const F=feed(),M=F.summary||{},SEC=D.summary.sections.filter(s=>(s.fam||'')===F.id);
   if(!SEC.length){$('#view').innerHTML=`<div class="page"><h1>סיפור</h1>${feedBar(F)}${nothing('עוד לא נכתב סיפור למשפחה הזאת.')}</div>`;return}
   const body=SEC.map((s,j)=>`<h2 id="s${j}">${esc(s.title)}</h2>${s.body.map(b=>typeof b==='string'?`<p>${esc(b).replace(/\[\^([\w-]+)\]/g,(m,i)=>S[i]?ref(i):'')}</p>`:S[b.fig]?.image?`<figure><button data-s="${b.fig}"><img src="${esc(S[b.fig].image)}" alt="${esc(S[b.fig].title)}"></button><figcaption>${esc(b.cap||S[b.fig].title)}${ref(b.fig)}</figcaption></figure>`:'').join('')}`).join('');
-  const cite=i=>[S[i].title,S[i].archive,S[i].ref,S[i].date].filter(Boolean).join(', ');
+  const cite=i=>[S[i].title,told(S[i]),S[i].archive,S[i].ref,S[i].date].filter(Boolean).join(', ');
   $('#view').innerHTML=`<div class="page book"><nav class="rail" aria-label="פרקים">${SEC.map((s,j)=>`<a href="#s${j}" data-sec="s${j}">${esc(s.title)}</a>`).join('')}</nav><article>${feedBar(F)}<h1>${esc(M.title)}</h1><p class="mute">${esc(M.sub)}</p><div class="bar noprint"><button class="chip" id="pdf">הדפסה או שמירה כ-PDF</button><button class="chip" id="dl">הורדה כטקסט</button></div>${body}<h2>הערות</h2><ol class="notes">${fn.map(i=>`<li>${esc(cite(i))}${S[i].url?` <a dir="ltr" href="${esc(S[i].url)}" target="_blank" rel="noopener noreferrer">${esc(S[i].url)}</a>`:''}</li>`).join('')}</ol></article></div>`;
   $$('[data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#'+a.dataset.sec).scrollIntoView({behavior:'smooth'})});
   $('#pdf').onclick=()=>print();
@@ -335,7 +336,7 @@ function show(id){
 /* search */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f"'׳״]/g,'').replace(/ł/g,'l');
 function search(){const q=norm($('#q').value.trim()),W=q.split(/\s+/),m=(...a)=>{const t=norm(a.join(' '));return W.every(w=>t.includes(w))};
-  $('#hits').innerHTML=!q?'':`<div class="plist">${[...D.people.filter(p=>m(p.he,p.lat,(p.aka||[]).join(' '))).slice(0,12).map(p=>`<button data-p="${p.id}"><span class="dot" style="background:${color(p)}"></span>${esc(p.he)} <span class="mute small">${esc(relation(p))}</span></button>`),...D.places.filter(p=>m(p.he,p.orig)).map(p=>`<button data-goplace="${p.id}">${esc(p.he)} <span class="mute small">מקום</span></button>`),...D.sources.filter(s=>m(s.title,s.titleOrig,s.ref,s.quote)).slice(0,10).map(s=>`<button data-s="${s.id}">${esc(s.title)} <span class="mute small">מסמך</span></button>`)].join('')||'<p class="mute">לא נמצא. אפשר לנסות כתיב אחר.</p>'}</div>`}
+  $('#hits').innerHTML=!q?'':`<div class="plist">${[...D.people.filter(p=>m(p.he,p.lat,(p.aka||[]).join(' '))).slice(0,12).map(p=>`<button data-p="${p.id}"><span class="dot" style="background:${color(p)}"></span>${esc(p.he)} <span class="mute small">${esc(relation(p))}</span></button>`),...D.places.filter(p=>m(p.he,p.orig)).map(p=>`<button data-goplace="${p.id}">${esc(p.he)} <span class="mute small">מקום</span></button>`),...D.sources.filter(s=>m(s.title,s.titleOrig,s.ref,s.quote,s.informant)).slice(0,10).map(s=>`<button data-s="${s.id}">${esc(s.title)} <span class="mute small">מסמך</span></button>`)].join('')||'<p class="mute">לא נמצא. אפשר לנסות כתיב אחר.</p>'}</div>`}
 const openSearch=()=>{$('#search').showModal();$('#q').select()};
 
 /* shell */
@@ -405,4 +406,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='Key
 $('#searchBtn').onclick=openSearch;$('#q').oninput=search;
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)render(h)});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>Z&&render(view),200)});
-render(location.hash.slice(1));
+/* bars that scroll sideways on a phone show an arrow on each side that has more */
+const hint=()=>$$('.treeTop,#switch').forEach(e=>{const more=e.scrollWidth-e.clientWidth,at=Math.abs(e.scrollLeft);e.classList.toggle('moreL',more>4&&at<more-4);e.classList.toggle('moreR',more>4&&at>4)});
+document.addEventListener('scroll',hint,true);addEventListener('resize',hint);new MutationObserver(hint).observe(document.body,{childList:true,subtree:true});document.fonts?.ready.then(hint);
+render(location.hash.slice(1));hint();

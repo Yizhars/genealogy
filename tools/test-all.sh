@@ -6,6 +6,8 @@ bad=0; pids=()
 python3 tools/test-views.py & pids+=($!)
 node tools/test-relations.mjs & pids+=($!)
 node tools/test-wheel.mjs & pids+=($!)
+python3 tools/test-privacy-audit.py & pids+=($!)
+bash tools/test-update.sh & pids+=($!)
 for f in families/*/site/data/meta.json; do n=${f#families/}; python3 tools/name-variants.py --test --family "${n%%/*}" & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p" || bad=1; done
 [ $bad = 0 ] && echo "ALL TESTS PASSED" || echo "SOMETHING FAILED, see above"; exit $bad

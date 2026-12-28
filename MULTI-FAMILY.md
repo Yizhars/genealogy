@@ -22,7 +22,9 @@ python3 tools/weakest-link.py --family NAME           which uncertain link matte
 python3 tools/check-evidence.py --family NAME         Proven facts without an original, people without a source
 python3 tools/name-variants.py SURNAME --family NAME  spellings to search
 python3 tools/site-input.py                           notes relatives sent from an online site
-python3 tools/privacy-audit.py --deny LIST            look for private details before publishing
+python3 tools/privacy-audit.py --deny LIST            look for private details in the repository
+python3 tools/privacy-audit.py --deny LIST --path FOLDER   the same in an exported site, before sharing it
+bash tools/update-template.sh                         get a newer viewer and tools
 ```
 
 ## Data files (`site/data/`)
@@ -31,7 +33,7 @@ python3 tools/privacy-audit.py --deny LIST            look for private details b
 | `meta.json` | `id` (the folder name), `title`, `round`, `branches` (name and colour), `union` (who the wheel is drawn around), `rules`. Optional `gens`: open the wheel with fewer rings. Without it the wheel shows every generation in the data |
 | `people.json` | `id`, `he` (name shown), `lat` (Latin name), `living`, `parents` [father, mother], `spouses`, `branch`, `sex`, `years`, `story`, `notes`, `aka`, `link` {`grade`, `why`, `basis`} for the tie to the parents |
 | `events.json` | `id`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dateLabel`, `title`, `people`, `place`, `sources`, `grade`, `type`, `text`, `story` |
-| `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how` |
+| `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `informant` (who told it, shown beside the source), `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how` |
 | `places.json` | `id`, `he`, `orig`, `lat`, `lon` |
 | `leads.json` | Unproven candidates: `claim`, `grade`, `caution`, `settle`, `people`, `sources` |
 | `slots.json` | Missing parents: `child`, `parent` (0 father, 1 mother), `slot`, `next` |
@@ -54,7 +56,26 @@ Ids use letters, digits, `_` and single `-`. The source type `עדות משפח�
 
 **A view protects the site, not the repository.** Whoever can open the repository can read every family in it. To show one family only, send an exported site.
 
+## Before you share a site
+`sites/` and exports are not in Git, so check the exported folder itself:
+```
+node tools/build.mjs VIEW --export ../family-site
+python3 tools/privacy-audit.py --deny ../privacy-denylist.txt --path ../family-site
+```
+The deny list here is what these readers should not see: details of living people, addresses, names from another family. See `START-HERE.md`. Open the pictures and PDFs yourself; the audit can't read them. Then send that same folder. After any change, export and check again.
+
+An informant's name appears wherever the source does. List the informant in the source's `people` too, so a view that hides them also hides the source.
+
+## Getting a newer version of the template
+```
+bash tools/update-template.sh
+bash tools/test-all.sh
+```
+It updates only `viewer/`, `tools/`, `docs/` and `share/`, keeps your own changes there, and never touches `families/` or `views/`. Don't use `git merge` or `git pull` from the template: that brings conflicts over the removed examples. It needs a clean working folder and the `template` remote from `START-HERE.md`, and it commits nothing. Other changed template files, such as `AGENTS.md`, are only listed, so you can decide.
+
+An older copy without this script? Get it once: `git fetch template main`, then `git checkout FETCH_HEAD -- tools/update-template.sh`, and commit.
+
 ## Putting a site online
 Optional, and only after the family agrees. An export opens from disk with no server, so sending a folder is simpler and safer.
 
-On a Linux computer with systemd and [cloudflared](https://github.com/cloudflare/cloudflared): write `share/<view>/private.json` with `user`, a long `password` and a `port`, then `bash share/start.sh VIEW`. Update with `share/update.sh`, stop with `share/stop.sh`. These files stay out of git.
+On a Linux computer with systemd and [cloudflared](https://github.com/cloudflare/cloudflared): write `share/<view>/private.json` with `user`, a long `password` and a `port`, run the check above, then `bash share/start.sh VIEW`. Update with `share/update.sh`, after the same check, stop with `share/stop.sh`. These files stay out of git.

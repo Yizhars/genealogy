@@ -14,4 +14,9 @@ Work in `families/<family>/`; paths below are inside it. `tools/` is at the top;
 6. **Log.** Raise `round` in `meta.json`, add the entry at the top of `updates.json`, add a change-log row to `story.md`, update `BACKLOG.md` and `DEAD-ENDS.md`.
 7. **Build and test:** `bash tools/test-all.sh`. Then `python3 tools/check-evidence.py --family <family>`: settle each line, or explain it in the link's `why`. Look at the changed pages.
 8. **Write** `research/round-NN/verification.md`: what was read, what changed, what is still open, what comes next.
-9. **Report** in plain language: new, proven or only a lead, blocked, next, and questions only a relative can answer. Commit on the branch and ask for a review. Never publish without asking.
+9. **Report** in plain language: new, proven or only a lead, blocked, next, and questions only a relative can answer. Commit on the branch.
+10. **Review and merge.** Look up who reviews in the family's `AGENTS.md`.
+   - **Single user:** show the changes: people and facts added or changed, grades, conflicts, and the site page to look at. Ask "OK to merge?" and wait. After a clear OK: `git switch main`, `git merge --no-ff round-NN-<family>`, `bash tools/test-all.sh`, and push if `origin` is their private repository. Changes asked for? Make them on the branch and ask again.
+   - **Another reviewer:** push the branch and wait for them.
+
+Never publish without asking.

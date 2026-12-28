@@ -33,9 +33,24 @@
 Write a short proof brief in `research/round-NN/verification.md`: the claim, each source and what it says, what speaks against it, and why the grade is right.
 
 ## Where to look
+"Checked by people" says who made the searchable entries. Entries read by a computer have more mistakes, but **every index can be wrong: open the image.** Terms change; this was written in December 2026.
+
+| Site | Cost | Account | Checked by people? |
+|---|---|---|---|
+| [FamilySearch](https://www.familysearch.org) | free | needed, free | Mixed: volunteers' indexes, computer-read indexes that volunteers review, and full-text search read by a computer. The shared tree is written by users |
+| [Ancestry](https://www.ancestry.com), [MyHeritage](https://www.myheritage.com) | paid, some parts free | needed | Mixed. Trees are written by users: use them as hints |
+| [Find a Grave](https://www.findagrave.com) | free | only to contribute | Volunteers type them; not checked. Look at the photo |
+| [BillionGraves](https://billiongraves.com) | free, paid extras | needed for some features | Volunteers type them from photos |
+| [Internet Archive](https://archive.org) | free | only to borrow books | No: text is read by a computer |
+| [JewishGen](https://www.jewishgen.org) | free, more search options for donors | needed, free | Yes, volunteers |
+| [JRI-Poland](https://www.jri-poland.org) | free search | needed, free | Yes, volunteers |
+| [Gesher Galicia](https://www.geshergalicia.org) | free search, paid membership for more | not for the basic search, as far as we know | Yes, volunteers |
+| [Yad Vashem names database](https://collections.yadvashem.org/en/names) | free | not needed, as far as we know | Mixed: pages by relatives, lists, records. Read the scan |
+| [Arolsen Archives](https://collections.arolsen-archives.org) | free | not needed, as far as we know | Mixed: some documents are scans that search doesn't cover |
+| [National Library of Israel newspapers](https://www.nli.org.il/en/newspapers) | free | not needed, as far as we know | Mostly read by a computer |
+| National, state and city archives | usually free to search, copies may cost | varies | Varies: often a catalogue only |
+
 - **At home first:** papers, letters, backs of photos, prayer books, IDs, headstones.
-- **Worldwide:** FamilySearch, Find a Grave, BillionGraves, Internet Archive, national and city archives, digitized newspapers.
-- **Jewish families:** JewishGen, JRI-Poland, Gesher Galicia, Yad Vashem, Arolsen Archives, yizkor books, the National Library of Israel.
 - **By country:** a [directory of over 1,000 sources](https://gist.github.com/danmunz/85b7725536aed8730d5b7f25018d78c2) collected by Dan Munz. Credit it if you use it.
 - **1950 US census:** `python3 tools/census-1950.py STATE SURNAME`.
 

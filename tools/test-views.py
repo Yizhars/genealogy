@@ -53,7 +53,7 @@ for f in sorted((ROOT / 'views').glob('*.json')):
                     found.append(f'{name}:{p["id"]} is living, and years are shown')
         for kind in ('events', 'sources', 'leads'):
             for x in F[kind]:
-                keys = [x.get(k) for k in ('title', 'text', 'summary', 'quote', 'translation', 'facts', 'how', 'claim', 'caution', 'settle')]
+                keys = [x.get(k) for k in ('title', 'text', 'summary', 'quote', 'translation', 'facts', 'how', 'informant', 'claim', 'caution', 'settle')]
                 (allowed if full(x.get('people')) else secret).update(texts(keys))
         if not all(v == 'full' for v in level.values()):
             secret.update(texts([[b for s in F['summary']['sections'] for b in s['body'] if isinstance(b, str)], [[u['title'], u['summary'], [c['text'] for c in u['changes']]] for u in F['updates']]]))

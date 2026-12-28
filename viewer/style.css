@@ -91,3 +91,9 @@ mark{background:#8a6a2a66;color:inherit;border-bottom:1px dashed}.side .chip{bac
 #note .msg{color:#8d2f2f;font-weight:600}#note .msg:empty{display:none}#note .go{background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 22px;justify-self:start}#note .go:disabled{opacity:.55}
 #note .x{position:absolute;left:12px;top:10px;font-size:24px;padding:4px 10px}
 @media(min-width:761px){.hasNote .treeTop{left:150px}}
+/* phone: the bars scroll sideways; an arrow shows where there is more */
+@media(max-width:760px){.treeTop,#switch{scrollbar-width:none}.treeTop::-webkit-scrollbar,#switch::-webkit-scrollbar{display:none}.treeTop{pointer-events:auto;--bar:var(--paper)}
+.moreL::after,.moreR::before{position:sticky;z-index:2;flex:none;direction:ltr;align-self:stretch;display:grid;align-items:center;width:44px;color:var(--ink);font:700 26px/1 var(--sans);pointer-events:none}
+.moreL::after{content:"‹";left:0;margin-right:-44px;justify-items:start;padding-left:4px;background:linear-gradient(to right,var(--bar,var(--card)) 60%,#fcf9f200)}
+.moreR::before{content:"›";right:0;margin-left:-44px;justify-items:end;padding-right:4px;background:linear-gradient(to left,var(--bar,var(--card)) 60%,#fcf9f200)}
+.treeTop.moreL::after{left:-10px}.treeTop.moreR::before{right:-10px}#switch.moreL::after{left:-4px}#switch.moreR::before{right:-4px}}

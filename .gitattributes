@@ -1,0 +1,10 @@
+# Same line endings on every computer: scripts with Windows line endings don't run
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.woff2 binary
+# Originals and incoming material stay byte for byte as they arrived
+families/*/site/originals/** -text
+families/*/research/** -text
+families/*/research/**/*.md text eol=lf
