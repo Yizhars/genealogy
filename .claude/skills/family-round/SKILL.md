@@ -15,8 +15,11 @@ Work in `families/<family>/`; paths below are inside it. `tools/` is at the top;
 7. **Build and test:** `bash tools/test-all.sh`. Then `python3 tools/check-evidence.py --family <family>`: settle each line, or explain it in the link's `why`. Look at the changed pages.
 8. **Write** `research/round-NN/verification.md`: what was read, what changed, what is still open, what comes next.
 9. **Report** in plain language: new, proven or only a lead, blocked, next, and questions only a relative can answer. Commit on the branch.
-10. **Review and merge.** Look up who reviews in the family's `AGENTS.md`.
-   - **Single user:** show the changes: people and facts added or changed, grades, conflicts, and the site page to look at. Ask "OK to merge?" and wait. After a clear OK: `git switch main`, `git merge --no-ff round-NN-<family>`, `bash tools/test-all.sh`, and push if `origin` is their private repository. Changes asked for? Make them on the branch and ask again.
-   - **Another reviewer:** push the branch and wait for them.
+10. **Merge** the way the family's `AGENTS.md` says under "How rounds are merged". Nothing written there means `automatic`.
+   - **`automatic`:** tests pass? Merge without asking, and say in the report what changed and how to undo it. Asked for several rounds? Go on to the next one.
+   - **`ask first`:** show the people and facts added or changed, grades, conflicts, and the page to look at. Merge after the user's OK. Changes asked for? Make them on the branch and ask again.
+   - **`reviewer: NAME`:** push the branch to the private remote, and merge after that person's OK.
+
+   To merge: `git switch main`, `git merge --no-ff round-NN-<family>`, `bash tools/test-all.sh`, then push if `origin` is the user's private repository. To undo a merged round: `git revert -m 1 <merge commit>`.
 
 Never publish without asking.

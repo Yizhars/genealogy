@@ -7,7 +7,7 @@ Fill these in from the setup interview (`START-HERE.md`). Write who decided and 
 | Question | Decision | Who, when |
 |---|---|---|
 | Who may approve sharing, letters and payments? | not decided: ask before each | |
-| Who reviews a round before it is merged? | the user alone (single-user mode) | default |
+| How rounds are merged: `automatic`, `ask first`, or `reviewer: NAME` | automatic | default |
 | Living people | name only (`livingNameOnly` in `site/data/meta.json`) | default |
 | ID numbers | never recorded (`noIdNumbers`) | default |
 | Searching online for living people | not allowed | default |

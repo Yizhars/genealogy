@@ -24,7 +24,10 @@ Ask a few at a time, not all at once.
 3. Who else will see it, and who approves sharing, letters and payments?
 4. Living people: name only (the default), or more? ID numbers? Searching for living people online?
 5. Is anything sensitive, or should anything stay out?
-6. Do you work alone, or should someone else check each round? (Alone is the default: the agent shows you the changes and merges after your OK.)
+6. How should research rounds be merged? It is your choice, and you can change it any time:
+   - **Automatic** (the default): the agent runs round after round, merges when the tests pass, and reports. You fix or undo things afterwards if needed.
+   - **Ask first:** the agent shows you what changed and waits for your OK before merging.
+   - **A reviewer:** someone else checks each round first.
 
 **First family interview.** Start with the oldest relatives.
 1. Full names of your parents and grandparents, with maiden names and nicknames. How were the names spelled in other languages?
@@ -77,7 +80,7 @@ Photograph papers flat, whole, both sides. Keep the original file name in the no
 - **`research/round-NN/verification.md`:** what was read, what changed, what comes next.
 
 ## 8. Keep going
-Say "run a research round", or use the `family-round` skill in `.claude/skills/`. Each round works on its own branch, passes `bash tools/test-all.sh`, and waits for a person's OK before it is merged. Working alone? The agent shows you what changed, you say OK, and it merges. Details: `AGENTS.md`, "Working".
+Say "run a research round", or use the `family-round` skill in `.claude/skills/`. Each round works on its own branch, passes `bash tools/test-all.sh`, and is then merged the way the user chose in step 3: automatically, after their OK, or after a reviewer's. The choice is the row "How rounds are merged" in `families/FAMILY/AGENTS.md`. No choice made? Then it is automatic. To change it, the user just says so, for example "ask me before merging".
 
 To get a newer version of the site and tools: `bash tools/update-template.sh`. See "Getting a newer version" in `MULTI-FAMILY.md`.
 
