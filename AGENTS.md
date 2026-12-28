@@ -21,6 +21,7 @@
 - "Not searched", "blocked" and "not covered" are not "not found". Say which it was.
 - A new finding from a record goes in right away, one grade lower and marked for a blind second check. The check is done later and never holds up a round (`docs/METHOD.md`). Open every find of a smaller model yourself.
 - Read key facts from the image. Say so when only an index was seen.
+- Don't search for a photo of someone who died before about 1840, when photography had only just begun. Died 1840-1860: only with a concrete lead. Painted portraits need a clear source (`docs/METHOD.md`).
 - Give the country beside every place.
 
 ## Keep the original

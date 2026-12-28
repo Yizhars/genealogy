@@ -22,6 +22,10 @@
 7. **Stuck? Look sideways:** brothers and sisters, godparents, witnesses, neighbours, other marriages, the next town, a wider range of years. Follow an address or an occupation from one record to the next.
 8. **Unproven candidates go in `leads.json`,** with a caution and the record that would settle it. They are not part of the tree.
 9. **Look for faces and stories,** not only names and dates: photos, letters, school and work records, newspapers.
+   - **No photos from before the camera.** Photography began in 1839. Don't search for a photo of someone who died before about 1840.
+   - Died about 1840-1860? A photo is very unlikely. Search only with a concrete lead, such as a caption or a relative who has seen it.
+   - A painted or drawn portrait is a separate thing: use it only with a clear source for who it shows, and don't call it a photo.
+   - This is about pictures of the person. Photos of a headstone, a house or a document are fine for any period.
 10. **History needs a source too.** A war, an epidemic or an expulsion goes into someone's story only with a source that it reached their town while they were there. Never invent what they felt.
 
 ## Find the right book
