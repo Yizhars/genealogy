@@ -156,5 +156,41 @@
   "text": "נקבר שם. זה עוד לא מוכיח שגר שם.",
   "story": false,
   "asWritten": "Sample Harbor"
+ },
+ {
+  "id": "e10",
+  "date": "1953",
+  "dateLabel": "1953",
+  "title": "עיירת הדמה",
+  "people": [
+   "sivan"
+  ],
+  "place": "mock-town",
+  "sources": [
+   "talk-sivan-1998"
+  ],
+  "grade": "Proven",
+  "type": "residence",
+  "text": "כך סיפרה סיון על עצמה. הסיפור בדיוני.",
+  "story": false,
+  "basis": "firsthand"
+ },
+ {
+  "id": "e11",
+  "date": "1962",
+  "dateLabel": "1962",
+  "title": "נמל לדוגמה",
+  "people": [
+   "sivan"
+  ],
+  "place": "sample-harbor",
+  "sources": [
+   "talk-sivan-1998"
+  ],
+  "grade": "Proven",
+  "type": "residence",
+  "text": "כך סיפרה סיון על עצמה. הסיפור בדיוני.",
+  "story": false,
+  "basis": "firsthand"
  }
 ]

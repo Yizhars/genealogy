@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 extra = dict(a.split('=', 1) for a in sys.argv[1:])
 bad = 0
 fam = {p.parents[2].name: {k: json.loads((p.parent / f'{k}.json').read_text(encoding='utf-8')) for k in ('meta', 'people', 'events', 'sources', 'leads', 'summary', 'updates')}
+       | {'moves': json.loads((p.parent / 'moves.json').read_text(encoding='utf-8')) if (p.parent / 'moves.json').exists() else []}
        for p in (ROOT / 'families').glob('*/site/data/meta.json')}
 
 
@@ -55,6 +56,8 @@ for f in sorted((ROOT / 'views').glob('*.json')):
             for x in F[kind]:
                 keys = [x.get(k) for k in ('title', 'text', 'summary', 'quote', 'translation', 'facts', 'how', 'informant', 'asWritten', 'claim', 'caution', 'settle')]
                 (allowed if full(x.get('people')) else secret).update(texts(keys))
+        for x in F['moves']:  # who moved where, on the map
+            (allowed if full(x['people']) else secret).update(texts([x.get('text')]))
         ends = ROOT / 'families' / name / 'DEAD-ENDS.md'
         cells = [re.sub(r'\*\*|~~|`', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', c)).strip() for l in (ends.read_text(encoding='utf-8').splitlines() if ends.exists() else [])
                  if l.startswith('|') and not re.fullmatch(r'[\s:|-]+', l) for c in l.strip('|').split('|')]

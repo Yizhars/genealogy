@@ -22,3 +22,4 @@ The family's own document, for reading and for corrections. The site's data is i
 |---|---|---|---|
 | 2026-01-08 | Ofek, with an AI agent | First conversations; birth record of Tamir added | `birth-tamir`, read from the image, Proven; `talk-sivan-1998`, testimony |
 | 2026-01-15 | AI agent, reviewed by Ofek | Marriage index line and the headstone of Amos added | `marriage-index-1958`, index only, Probable; `grave-amos`, photo |
+| 2026-01-15 | AI agent, reviewed by Ofek | Moves of Amos, Zelda, Tamir, Lilach and Sivan added for the map | `moves.json`; Sivan about herself, first-hand; the others Probable or Possible |

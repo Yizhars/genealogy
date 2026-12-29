@@ -7,6 +7,9 @@ const GR={Proven:'מוכח',Probable:'סביר',Possible:'אפשרי',Unresolved
 const grade=(g,basis)=>g?`<span class="grade g-${g}">${g==='Proven'&&basis==='firsthand'?'ידוע מעדות ישירה':GR[g]}</span>`:'';
 const BR=Object.fromEntries(Object.entries(D.branches).map(([k,b])=>[k,b.he]));for(const[k,b]of Object.entries(D.branches))document.documentElement.style.setProperty('--'+k,b.color);
 const color=p=>`var(--${p.branch||'other'})`;
+/* the card colours are pale, so a line takes a stronger tone of the same colour */
+const deep=p=>{const v=getComputedStyle(document.documentElement).getPropertyValue(`--${p.branch||'other'}`).trim(),c=/^#[0-9a-f]{6}$/i.test(v)?[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)):null;if(!c)return color(p);const m=(c[0]+c[1]+c[2])/3;return`rgb(${c.map(x=>Math.max(0,Math.min(255,Math.round((m+(x-m)*2.4)*.72))))})`};
+const when=t=>`<bdi>${esc(t)}</bdi>`; // a range of dates keeps its order inside Hebrew text
 const kids=id=>D.people.filter(p=>!p.synthetic&&(p.parents||[]).includes(id));
 const sibs=p=>D.people.filter(q=>q!==p&&(q.parents||[]).some(x=>x&&(p.parents||[]).includes(x)));
 const evOf=id=>D.events.filter(e=>e.people.includes(id)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
@@ -223,13 +226,17 @@ function timeline(){
 
 /* 4. places */
 const mer=(lon,lat)=>[lon*10,-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*573];
-let geo;
+/* the playback speed of the moves. ×1 stays 2.4 seconds on each year */
+let geo,playing,flying;const SPEEDS=[.5,1,2,4],pace=()=>state.speed||1;
 function places(){
+  const F=feed(true),any=()=>movesIn(F).some(m=>m.from&&m.to);let moves=any(),none=false;
+  if(!moves&&kin()){state.feed=F.id;none=moves=any();if(!moves)state.feed=null}
+  if(moves&&state.map!=='events')return journeys(F,none);if(none)state.feed=null;
   geo??=window.GEO.map(c=>`<path d="${c.r.map(r=>'M'+r.map(([x,y])=>mer(x,y).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}"/>`).join('');
-  const F=feed(true),EV=D.events.filter(e=>e.place&&inFeed(e,F)),PL=D.places.filter(p=>EV.some(e=>e.place===p.id));
+  const EV=D.events.filter(e=>e.place&&inFeed(e,F)),PL=D.places.filter(p=>EV.some(e=>e.place===p.id));
   if(!PL.length){$('#view').innerHTML=`<div class="page"><h1>מקומות</h1>${feedBar(F,true)}${nothing('עוד אין מקומות על המפה למשפחה הזאת. מקום מופיע כאן כשיש אירוע שידוע היכן קרה.')}</div>`;return}
   const Y=EV.filter(e=>e.date).map(e=>+e.date.slice(0,4)),hi=Math.max(...Y,0)||new Date().getFullYear(),lo=Math.min(...Y,hi);state.year=Math.min(hi,Math.max(lo,state.year??hi));
-  $('#view').innerHTML=`<div id="map"><svg role="group" aria-label="מפה"><g class="land">${geo}</g><g class="marks"></g></svg>${feedBar(F,true)}<label class="years">עד שנת <input type="range" min="${lo}" max="${hi}" value="${state.year}" dir="ltr"><output>${state.year}</output></label></div>`;
+  $('#view').innerHTML=`<div id="map"><svg role="group" aria-label="מפה"><g class="land">${geo}</g><g class="marks"></g></svg>${feedBar(F,true)}<div class="years">${moves?mapTabs():''}<label class="yl">עד שנת <input type="range" min="${lo}" max="${hi}" value="${state.year}" dir="ltr"><output>${state.year}</output></label></div></div>`;
   const svg=$('#map svg'),marks=$('.marks',svg);let T;
   const draw=t=>{T=t;const pts=PL.map(p=>{const n=EV.filter(e=>e.place===p.id&&(!e.date||+e.date.slice(0,4)<=state.year)).length,[x,y]=mer(p.lon,p.lat);return{p:[p],n,x:x*t.k+t.x,y:y*t.k+t.y}}).filter(a=>a.n).sort((a,b)=>b.n-a.n),cl=[];
     for(const a of pts){const c=cl.find(c=>Math.hypot(c.x-a.x,c.y-a.y)<46);if(c){c.p.push(...a.p);c.n+=a.n}else cl.push(a)}
@@ -243,11 +250,105 @@ function places(){
   Z.place=v=>{const ids=v.split(',');if(ids.length>1)Z.go(fit(ids.map(i=>L[i])));else placePanel(ids[0])};
   $('.years input').oninput=e=>{state.year=+e.target.value;$('.years output').value=state.year;draw(T)};
 }
+/* 4b. the family's moves, from moves.json. The wheel decides whose moves: with a person in the middle, their extended family (kin); on the family's own wheel, the whole family. The buttons can pick a whole family instead.
+   Each arc has the colour of a branch; the number in a circle is how many relatives are known to have lived there that year */
+/* the extended family of whoever is in the middle of the wheel: the ancestors of the couple there, everyone descended from those ancestors, and their partners. It can cross from one family to another, as the wheel does */
+let kinOf={};
+const kin=()=>{const id=state.hub;if(!id||state.feed!=null)return null;if(kinOf.id!==id){const s=new Set(hub(id).partners.map(x=>x[0]).filter(i=>P[i])),mates=[];
+  for(const i of s)for(const a of P[i].parents||[])if(P[a])s.add(a);
+  for(const i of s)for(const k of kids(i))s.add(k.id);
+  for(const i of s){mates.push(...P[i].spouses||[]);for(const k of kids(i))mates.push(...k.parents)}
+  for(const i of mates)if(P[i])s.add(i);kinOf={id,s}}return kinOf.s};
+const MOVES=(D.moves||[]).map((m,i)=>({...m,i,y:+m.date.slice(0,4)})),movesIn=(F,K=kin())=>K?MOVES.map(m=>({...m,people:m.people.filter(i=>K.has(i))})).filter(m=>m.people.length):MOVES.filter(m=>inFeed(m,F)),inScope=(e,F,K=kin())=>K?e.people.some(i=>K.has(i)):inFeed(e,F);
+/* whose moves these are, above the branch buttons */
+const scopeBar=(F,K)=>!state.hub?feedBar(F,true):`<div class="feeds" role="group" aria-label="של מי המעברים"><button class="chip" data-root aria-pressed="${!!K}">המשפחה של ${esc(plain(state.hub))}</button>${[...FEEDS,...(FEEDS.length>1?[ALL]:[])].map(f=>`<button class="chip" data-feed="${f.id}" aria-pressed="${!K&&f===F}">${esc(f.title)}</button>`).join('')}</div>`;
+const mapTabs=()=>`<span class="mt" role="group" aria-label="מה מציגים על המפה"><button class="chip" data-map="moves" aria-pressed="${state.map!=='events'}">נדידה</button><button class="chip" data-map="events" aria-pressed="${state.map==='events'}">אירועים</button></span>`;
+const famOf=id=>P[id].branch||(P[id].spouses||[]).map(i=>P[i]?.branch).find(Boolean)||'other';
+const tone=b=>b==='other'?'#8b8171':deep({branch:b});
+/* who an event is about. A birth, death or burial also names parents and witnesses */
+const whose=e=>['birth','death','burial'].includes(e.type)||e.people.length===1?e.people.slice(0,1):[];
+/* where each person is known to live, year by year: from the birth and the moves until the death, or the last year anything is known */
+const roads=(F,K=kin())=>{const m={};for(const e of D.events)if(inScope(e,F,K)&&e.type==='birth'&&e.date&&e.place)for(const i of whose(e))if(!K||K.has(i))(m[i]??=[]).push({y:+e.date.slice(0,4),to:e.place,born:1});
+  for(const x of movesIn(F))for(const i of x.people)(m[i]??=[]).push(x);
+  return Object.entries(m).filter(([i])=>P[i]).map(([id,a])=>{const p=P[id],d=D.events.filter(e=>['death','burial'].includes(e.type)&&e.date&&whose(e).includes(id)).map(e=>+e.date.slice(0,4)),t=/(–|נפטר|נרצח).*?(\d{4})(?!.*\d{4})/.exec(p.years||''),sure=d.length||(t&&!/לפני|אחרי|בערך|כנראה/.test(t[0]));
+    a.sort((x,y)=>x.y-y.y||!!x.from-!!y.from||(x.date||'').localeCompare(y.date||'')||(x.i??-1)-(y.i??-1));
+    /* nobody is counted for ever: with no known death, the last year with any record of them is the end */
+    const last=Math.max(...a.map(x=>x.y),...evOf(id).filter(e=>e.date).map(e=>+e.date.slice(0,4)));return{id,a,dead:!!sure,end:d.length?Math.min(...d):t&&!p.living?+t[2]:p.living?1/0:last}})};
+/* a camp or a place of deportation gets an arc and a mark, but nobody is counted as living there */
+const livesAt=(r,y)=>{if(y>r.end)return null;let l=null;for(const x of r.a)if(x.y<=y)l=x;return l&&l.kind!=='deport'&&!(l.until&&y>+l.until)?l.to:null};
+const moveWord=m=>m.kind==='deport'?'<span class="tag">גירוש</span>':m.kind==='flight'?'<span class="tag">בריחה</span>':'';
+const city=i=>(L[i]?.he||'').split(',')[0];
+/* names inside a sentence: not real buttons, because a browser never breaks a button over two lines */
+const names=a=>a.filter(i=>P[i]).map(i=>`<span class="nm" role="button" tabindex="0" data-p="${i}">${esc(P[i].he)}</span>`).join(', ');
+const moveHtml=(m,src)=>`<div class="mv"><div><span class="dots">${[...new Set(m.people.map(famOf))].map(b=>`<span class="dot" style="background:var(--${b})"></span>`).join('')}</span><strong>${esc(m.from?`${city(m.from)} ← ${m.to?city(m.to):'לא ידוע לאן'}`:city(m.to))}</strong> ${moveWord(m)} ${m.grade==='Proven'?'':grade(m.grade)}</div><div class="mute small">${when(m.dateLabel)}${m.via?` · דרך ${esc(m.via.map(city).join(', '))}`:''}</div>${src?`${m.text?`<p class="small">${esc(m.text)}</p>`:''}<div class="who">${m.people.map(pbtn).join('')}</div>${sbtns(m.sources)}`:`<p class="small run-on">${m.text?esc(m.text)+' ':''}${names(m.people)}</p>`}</div>`;
+/* relatives who made the same move together are kept apart in the data (a site may hide one of them), and shown as one */
+const together=a=>{const m=new Map();for(const x of a){const k=[x.from,x.to,x.date,x.grade].join(),o=m.get(k);if(o){o.people=[...o.people,...x.people];o.sources=[...new Set([...o.sources,...x.sources])]}else m.set(k,{...x})}return[...m.values()].sort((x,y)=>x.date.localeCompare(y.date))};
+function movesPanel(ids){const a=together(movesIn(feed(true)).filter(m=>ids.includes(m.i))),f=new Set(a.map(m=>m.from+m.to));panel(`<h2>${f.size===1?esc(`${city(a[0].from)} ← ${city(a[0].to)}`):'המעברים בקו הזה'}</h2>${a.map(m=>moveHtml(m,true)).join('')}`)}
+function journeys(F,none){
+  const MV=movesIn(F),GO=MV.filter(m=>m.from&&m.to),ROAD=roads(F);
+  geo??=window.GEO.map(c=>`<path d="${c.r.map(r=>'M'+r.map(([x,y])=>mer(x,y).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}"/>`).join('');
+  const YS=[...new Set(MV.filter(m=>m.from).map(m=>m.y))].sort((a,b)=>a-b),lo=Math.min(...ROAD.map(r=>r.a[0].y)),hi=Math.max(...YS,...D.events.filter(e=>e.date&&inScope(e,F)).map(e=>+e.date.slice(0,4))),scope=kin()?state.hub:F.id;if(state.scope!==scope){state.scope=scope;state.year=hi;state.mbr=null}state.year=Math.max(lo,Math.min(hi,state.year??hi));
+  const fams=[...Object.keys(BR),'other'].filter(b=>ROAD.some(r=>famOf(r.id)===b));if(state.mbr&&!fams.includes(state.mbr))state.mbr=null;
+  $('#view').innerHTML=`<div id="map" class="jr"><svg role="group" aria-label="מפת הנדידה של המשפחה"><g class="land">${geo}</g><g class="marks"></g></svg>
+  <div class="years">${mapTabs()}<span class="step"><button class="chip" data-step="-1" aria-label="המעבר הקודם">הקודם</button><button class="chip play" data-play>הפעלה</button><button class="chip" data-step="1" aria-label="המעבר הבא">הבא</button></span><label class="yl"><output>${state.year}</output><input type="range" min="${lo}" max="${hi}" value="${state.year}" dir="ltr" aria-label="שנה"></label><span class="chip gens spd" role="group" aria-label="מהירות ההפעלה">מהירות <button data-speed="-1" aria-label="לאט יותר" title="לאט יותר">−</button><b dir="ltr" aria-live="polite"></b><button data-speed="1" aria-label="מהר יותר" title="מהר יותר">+</button></span></div>
+  <button class="chip trails" data-trails aria-pressed="${state.trails!==false}" title="הצגה או הסתרה של מעברים משנים קודמות">מעברים קודמים</button>
+  <section class="cap" aria-live="polite">${scopeBar(F,kin())}${none?`<p class="mute small">לא ידועים מעברים במשפחה של ${esc(plain(state.hub))}. מוצגת המשפחה כולה.</p>`:''}<div class="fams">${fams.map(b=>`<button class="chip" data-mbr="${b}" aria-pressed="${state.mbr===b}"><span class="dot" style="background:var(--${b})"></span>${esc(BR[b]||'אחרים')}</button>`).join('')}</div><div class="now"></div><p class="mute small key">המספר בעיגול: כמה קרובים ידוע לנו שגרו שם באותה שנה, לפי המקום האחרון הידוע. במקום גירוש אין מספר. קו מקווקו: לא הוכח. קו אפור: מעבר משנה קודמת. לחיצה על קו פותחת את המקורות. המפה חלקית: רק מעברים שיש להם מקור.</p></section></div>`;
+  const svg=$('#map svg'),marks=$('.marks',svg),inp=$('.yl input'),pt=Object.fromEntries(D.places.map(p=>[p.id,mer(p.lon,p.lat)]));let T,fly=false;
+  const mine=i=>!state.mbr||famOf(i)===state.mbr;
+  /* once a year is chosen, by playing, stepping or sliding, older moves step back: two fading steps in their colour, then thin grey. The opening view shows every move in colour */
+  let chosen=state.year<hi;const age=y=>{if(!chosen)return 0;const Y=state.year,a=[...new Set(GO.filter(m=>m.y<=Y&&m.people.some(mine)).map(m=>m.y))],now=a.includes(Y);return!now&&Y>=hi?3:Math.min(3,a.filter(v=>v>y).length+(now?0:1))};
+  const draw=t=>{T=t;const Y=state.year,here={},ends={},ages={};
+    for(const r of ROAD)if(mine(r.id)){const w=livesAt(r,Y);if(w)(here[w]??=[]).push(r.id)}
+    const done=GO.filter(m=>(state.trails===false?m.y===Y:m.y<=Y)&&m.people.some(mine));for(const m of done){const g=ages[m.y]??=age(m.y);for(const i of[m.from,m.to])ends[i]=Math.min(ends[i]??3,g)}
+    /* places too close to tell apart share one circle */
+    const cl=[],of={};for(const id of Object.keys({...here,...ends}).sort((a,b)=>(here[b]||[]).length-(here[a]||[]).length)){const x=pt[id][0]*t.k+t.x,y=pt[id][1]*t.k+t.y,n=here[id]||[];let c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<(n.length?34:22));if(!c)cl.push(c={x,y,p:[],who:[]});c.p.push(id);c.who.push(...n);of[id]=c}
+    for(const c of cl)c.old=!c.who.length&&c.p.every(i=>ends[i]===3);
+    const rad=c=>c.who.length?11+Math.min(13,Math.sqrt(c.who.length)*3):5;
+    /* one arc for each family between two circles; several families run side by side */
+    const arcs=new Map();for(const m of done)for(const b of new Set(m.people.filter(mine).map(famOf))){const a=of[m.from],z=of[m.to];if(a===z)continue;const k=[cl.indexOf(a),cl.indexOf(z),(m.via||[]).join('+')].join('|'),g=arcs.get(k)||arcs.set(k,{a,z,via:m.via||[],b:new Map()}).get(k),q=g.b.get(b)||g.b.set(b,{ids:[],n:new Set(),now:false,sure:false,age:3}).get(b);q.age=Math.min(q.age,ages[m.y]);q.ids.push(m.i);for(const i of m.people)if(famOf(i)===b)q.n.add(i);q.now||=m.y===Y;q.sure||=m.grade==='Proven'}
+    let h='',past='',heads='',run='';
+    for(const g of arcs.values()){const stops=[];for(const v of g.via){const x=pt[v][0]*t.k+t.x,y=pt[v][1]*t.k+t.y,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<22);if(c!==g.a&&c!==g.z)stops.push(c||{x,y,s:1})}
+      const line=[g.a,...stops,g.z];let n=0;for(const[b,q]of g.b){const off=(n++-(g.b.size-1)/2)*7,old=q.age===3,col=old?'#8f897d':tone(b);let d='',last;
+        for(let i=1;i<line.length;i++){const A=line[i-1],B=line[i],dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,bow=Math.min(70,len*.16)*(stops.length?.5:1),o=p=>[p.x+nx*off,p.y+ny*off],[x0,y0]=o(A),[x1,y1]=o(B),cx=(x0+x1)/2+nx*bow,cy=(y0+y1)/2+ny*bow;d+=`${i===1?`M${x0.toFixed(1)},${y0.toFixed(1)}`:`L${x0.toFixed(1)},${y0.toFixed(1)}`}Q${cx.toFixed(1)},${cy.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;last=[(x0+2*cx+x1)/4,(y0+2*cy+y1)/4,Math.atan2(y1-y0,x1-x0)*180/Math.PI,len]}
+        const w=old?1.2:(q.now?3.5:2)+Math.min(3,(q.n.size-1)*.6),arc=`<g class="arc${chosen?['',' f1',' f2',' old'][q.age]:''}${q.now?' now':''}" data-mv="${q.ids}" tabindex="0" role="button" aria-label="${esc(`${g.a.p.map(city).join(', ')} ← ${g.z.p.map(city).join(', ')}: ${[...q.n].map(i=>P[i].he).join(', ')}`)}"><path class="hitl" d="${d}"/><path d="${d}" stroke="${col}" stroke-width="${w}"${q.sure?'':' stroke-dasharray="7 5"'}/>${last[3]>34&&!old?`<path class="head" d="M-6,-5L6,0L-6,5Z" fill="${col}" transform="translate(${last[0].toFixed(1)},${last[1].toFixed(1)}) rotate(${last[2].toFixed(0)}) scale(${1+w*.08})"/>`:''}</g>`;if(q.age)past=old?arc+past:past+arc;else h+=arc;
+        if(q.now&&fly)run+=`<circle class="run" r="6" fill="${col}"><animateMotion dur="${1.3/pace()}s" begin="indefinite" fill="freeze" path="${d}"/></circle>`}
+      heads+=stops.filter(s=>s.s).map(s=>`<circle class="via${[...g.b.values()].every(q=>q.age===3)?' old':''}" cx="${s.x}" cy="${s.y}" r="3.5"/>`).join('')}
+    const box=svg.getBoundingClientRect(),hits=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],used=[...cl.map(c=>{const r=rad(c);return[c.x-r,c.y-r,c.x+r,c.y+r]}),...$$('.years,.cap,.trails,#searchBtn,#switch,#zoom').map(e=>{const b=e.getBoundingClientRect();return[b.left-box.left,b.top-box.top,b.right-box.left,b.bottom-box.top]})];
+    const label=c=>{const r=rad(c),one=city(c.p[0]);for(const s of c.p.length>1?[`${one} ועוד ${c.p.length-1}`,one]:[one]){const w=s.length*7.4+6;for(const[x,y]of[[0,r+17],[0,-r-7],[r+5+w/2,5],[-r-5-w/2,5]]){const b=[c.x+x-w/2,c.y+y-13,c.x+x+w/2,c.y+y+5];if(!used.some(u=>hits(u,b))){used.push(b);return`<text class="l" x="${x}" y="${y}">${esc(s)}</text>`}}}return''};
+    /* a circle is cut like a pie when more than one family lives there */
+    const pie=c=>{const r=rad(c),N=c.who.length;if(!N)return`<circle class="was" r="${r}"/>`;const n={};for(const i of c.who)n[famOf(i)]=(n[famOf(i)]||0)+1;const e=fams.filter(b=>n[b]);let a=-Math.PI/2;return(e.length===1?`<circle r="${r}" style="fill:var(--${e[0]})"/>`:e.map(b=>{const z=a+n[b]/N*2*Math.PI,s=`<path class="pie" style="fill:var(--${b})" d="M0,0L${r*Math.cos(a)},${r*Math.sin(a)}A${r},${r} 0 ${n[b]/N>.5?1:0} 1 ${r*Math.cos(z)},${r*Math.sin(z)}Z"/>`;a=z;return s}).join(''))+`<circle class="rim" r="${r}"/><text y="5">${N}</text>`};
+    /* names of places in use get the room first */
+    const labels=new Map([...cl].reverse().sort((a,b)=>!!a.old-!!b.old).map(c=>[c,label(c)]));
+    marks.innerHTML=past+h+heads+run+[...cl].reverse().sort((a,b)=>!!b.old-!!a.old).map(c=>{const t=esc(c.p.map(i=>L[i].he).join(' · '));return`<g class="m${c.old?' old':''}" tabindex="0" role="button" transform="translate(${c.x},${c.y})" data-place="${c.p}" aria-label="${t}: ${c.who.length} קרובים"><title>${t}${c.who.length?'\n'+esc(c.who.map(i=>P[i].he).join(', ')):''}</title>${pie(c)}${labels.get(c)}</g>`}).join('');
+    if(run)$$('.run animateMotion',marks).forEach(a=>a.beginElement?.())};
+  const caption=()=>{const Y=state.year,f=m=>m.from&&m.people.some(mine),now=MV.filter(m=>f(m)&&m.y===Y),was=MV.filter(m=>f(m)&&m.y<Y),ly=was.length?Math.max(...was.map(m=>m.y)):null,a=together(now.length?now:was.filter(m=>m.y===ly)),gone=ROAD.filter(r=>r.dead&&r.end===Y&&mine(r.id)).map(r=>r.id),lost=gone.length?`<div class="mv"><p class="small run-on">מתו או נרצחו בשנה הזאת: ${names(gone)}</p></div>`:'';
+    $('.cap .now').innerHTML=Y===hi&&!now.length?`<h2>${when(`${YS[0]}–${YS.at(-1)}`)}</h2><p>כל המעברים הידועים, ${together(GO.filter(f)).length} במספר. ״הפעלה״ מראה אותם לפי הסדר, שנה אחרי שנה.</p>`:now.length?`${a.map(m=>moveHtml(m)).join('')}${lost}`:a.length?`<p class="mute small">אין מעבר ידוע בשנה הזאת. האחרון לפניה, ב־${ly}:</p>${a.map(m=>moveHtml(m)).join('')}${lost}`:`<p class="mute small">עוד אין מעברים ידועים.</p>${lost}`;$('.cap').scrollTop=0};
+  /* the part of the map that the controls leave free */
+  const fit=(ids,least=3,most=60)=>{const q=ids.map(i=>pt[i]),xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=svg.clientWidth,h=svg.clientHeight,wide=w>760,l=wide?70:40,ri=wide?400:40,t=wide?130:180,b=wide?120:h*.34+150,k=Math.max(.2,Math.min(most,(w-l-ri)/Math.max(least,x1-x0),(h-t-b)/Math.max(least,y1-y0)));return{k,x:l+(w-l-ri)/2-(x0+x1)/2*k,y:t+(h-t-b)/2-(y0+y1)/2*k}};
+  const all=()=>[...new Set(GO.filter(m=>m.people.some(mine)).flatMap(m=>[m.from,m.to]))],seen=()=>all().length?all():[...new Set(ROAD.filter(r=>mine(r.id)).flatMap(r=>r.a.map(x=>x.to)).filter(Boolean))];
+  const set=(y,move)=>{chosen=true;state.year=y;inp.value=y;$('.yl output').value=y;caption();const now=GO.filter(m=>m.y===y&&m.people.some(mine));const go=move&&now.length>0;clearTimeout(flying);fly=false;if(go)Z.go(fit(now.flatMap(m=>[m.from,m.to,...m.via||[]]),45),700/pace());else draw(T);if(go&&!matchMedia('(prefers-reduced-motion:reduce)').matches)flying=setTimeout(()=>{if(!svg.isConnected)return;fly=true;draw(T);fly=false},720/pace())};
+  /* while it plays, only the story of the year stays in the box (.quiet): the family and branch buttons and the key come back when it stops */
+  const quiet=on=>{const c=svg.parentElement.classList;if(c.contains('quiet')===on)return;c.toggle('quiet',on);if(svg.isConnected)draw(T)};
+  const stop=()=>{clearTimeout(playing);clearTimeout(flying);playing=null;quiet(false);const b=$('[data-play]');if(b){b.textContent='הפעלה';b.setAttribute('aria-pressed',false)}};
+  const next=(y,s)=>{const a=YS.filter(v=>MV.some(m=>m.y===v&&m.from&&m.people.some(mine)));return s>0?a.find(v=>v>y):a.filter(v=>v<y).at(-1)};
+  const t={...fit(seen()),min:.2,max:200};Z=panzoom(svg,$('.land',svg),t,draw);caption();
+  Z.reset=()=>{stop();Z.go(fit(seen()))};
+  Z.place=v=>{stop();const ids=v.split(',');if(ids.length>1)Z.go(fit(ids));else placePanel(ids[0])};
+  Z.step=s=>{stop();const y=next(state.year,s);if(y!=null)set(y,true)};
+  Z.fam=b=>{stop();state.mbr=state.mbr===b?null:b;$$('[data-mbr]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mbr===state.mbr));caption();Z.go(fit(seen()))};
+  Z.play=()=>{if(playing)return stop();$('#panel').hidden=true;const b=$('[data-play]');b.textContent='עצירה';b.setAttribute('aria-pressed',true);quiet(true);
+    if(state.year>=YS.at(-1))state.year=lo-1;Z.tick(0)};
+  Z.tick=ms=>{const go=y=>{if(!svg.isConnected)return stop();if(y==null){stop();set(hi);return Z.go(fit(seen()),900)}set(y,true);Z.tick(2400/pace())};clearTimeout(playing);playing=setTimeout(()=>go(next(state.year,1)),ms)};
+  /* a new speed counts at once: the year on the screen gets its time at the new speed */
+  Z.speed=s=>{const i=SPEEDS.indexOf(pace())+s;if(SPEEDS[i])state.speed=SPEEDS[i];$('.spd b').textContent='×'+pace();$$('[data-speed]').forEach(b=>b.disabled=!SPEEDS[SPEEDS.indexOf(pace())+ +b.dataset.speed]);if(s&&playing)Z.tick(2400/pace())};Z.speed(0);
+  Z.trails=()=>{state.trails=state.trails===false;$('[data-trails]').setAttribute('aria-pressed',state.trails);draw(T)};
+  Z.stop=stop;inp.oninput=e=>{stop();set(+e.target.value)};
+}
 function placePanel(id){
-  const p=L[id],F=feed(true),ev=D.events.filter(e=>e.place===id&&inFeed(e,F)),pp=[...new Set(ev.flatMap(e=>e.people))],ys=ev.filter(e=>e.date).map(e=>e.date.slice(0,4)).sort(),im=[...new Set(ev.flatMap(e=>e.sources||[]))].filter(i=>S[i]?.image);
+  const p=L[id],F=feed(true),ev=D.events.filter(e=>e.place===id&&inFeed(e,F)),pp=[...new Set(ev.flatMap(e=>e.people))],ys=ev.filter(e=>e.date).map(e=>e.date.slice(0,4)).sort(),im=[...new Set(ev.flatMap(e=>e.sources||[]))].filter(i=>S[i]?.image),mv=together(movesIn(F).filter(m=>m.from===id||m.to===id||(m.via||[]).includes(id))),none=!ev.length;
   const K={birth:'נולד/ה',marriage:'נישא/ה',death:'נפטר/ה או נרצח/ה',burial:'קבורה',residence:'חי/ה כאן',occupation:'עבד/ה כאן'};
-  panel(`<h2>${esc(p.he)}</h2><p class="mute" dir="auto">${esc(p.orig)}</p>${p.note?`<p>${esc(p.note)}</p>`:''}<p>${ys.length?`<span dir="ltr">${ys[0]}–${ys.at(-1)}</span> · `:''}${pp.length} אנשים · ${ev.length} אירועים · ${im.length} תמונות</p><input type="search" class="chip" style="width:100%" placeholder="חיפוש ברשימה" id="pf"><div class="plist">${pp.filter(i=>P[i]).map(i=>`<button data-p="${i}"><span class="dot" style="background:${color(P[i])}"></span><span>${esc(P[i].he)} <span class="mute small">${[...new Set(ev.filter(e=>e.people.includes(i)).map(e=>K[e.type]).filter(Boolean))].join(', ')}</span></span></button>`).join('')}</div>${im.length?`<div class="thumbs">${im.map(i=>`<button data-s="${i}"><img src="${esc(S[i].image)}" alt="${esc(S[i].title)}"></button>`).join('')}</div>`:''}`);
-  $('#pf').oninput=e=>$$('#panel .plist button').forEach(b=>b.hidden=!b.textContent.includes(e.target.value));
+  panel(`<h2>${esc(p.he)}</h2><p class="mute" dir="auto">${esc(p.orig)}</p>${p.note?`<p>${esc(p.note)}</p>`:''}${none?'':`<p>${ys.length?`<span dir="ltr">${ys[0]}–${ys.at(-1)}</span> · `:''}${pp.length} אנשים · ${ev.length} אירועים · ${im.length} תמונות</p><input type="search" class="chip" style="width:100%" placeholder="חיפוש ברשימה" id="pf"><div class="plist">${pp.filter(i=>P[i]).map(i=>`<button data-p="${i}"><span class="dot" style="background:${color(P[i])}"></span><span>${esc(P[i].he)} <span class="mute small">${[...new Set(ev.filter(e=>e.people.includes(i)).map(e=>K[e.type]).filter(Boolean))].join(', ')}</span></span></button>`).join('')}</div>`}${im.length?`<div class="thumbs">${im.map(i=>`<button data-s="${i}"><img src="${esc(S[i].image)}" alt="${esc(S[i].title)}"></button>`).join('')}</div>`:''}${mv.length?`<h3>מי בא ומי עזב</h3>${mv.map(m=>moveHtml(m,true)).join('')}`:''}`);
+  if(!none)$('#pf').oninput=e=>$$('#panel .plist button').forEach(b=>b.hidden=!b.textContent.includes(e.target.value));
 }
 
 /* 5. summary */
@@ -358,7 +459,7 @@ function search(){const q=norm($('#q').value.trim()),W=q.split(/\s+/),m=(...a)=>
 const openSearch=()=>{$('#search').showModal();$('#q').select()};
 
 /* shell */
-function render(v){v=v.replace(/^news-(?:[\w-]+-)?\d+$/,'news');view=VIEWS.some(x=>x[0]===v)?v:'tree';Z=null;document.body.dataset.v=view;$('#switch').innerHTML=VIEWS.map(([k,l])=>`<button data-view="${k}" aria-pressed="${k===view}">${l}${k==='news'&&FEEDS.some(unseen)?NEWDOT:''}</button>`).join('');({tree,family,artifacts,timeline,places,summary,news})[view]();
+function render(v){v=v.replace(/^news-(?:[\w-]+-)?\d+$/,'news');view=VIEWS.some(x=>x[0]===v)?v:'tree';Z?.stop?.();Z=null;document.body.dataset.v=view;$('#switch').innerHTML=VIEWS.map(([k,l])=>`<button data-view="${k}" aria-pressed="${k===view}">${l}${k==='news'&&FEEDS.some(unseen)?NEWDOT:''}</button>`).join('');({tree,family,artifacts,timeline,places,summary,news})[view]();
   $('#zoom').innerHTML=(Z?`<button data-z="1.4" aria-label="הגדלה">+</button><button data-z=".71" aria-label="הקטנה">−</button><button data-zr>התאמה</button><button data-snap title="מסתיר את כל הכפתורים. לחיצה או Esc מחזירה אותם">צילום</button>`:'')+'<button data-fs>מסך מלא</button>';if(!Z&&!/^#news-/.test(location.hash))$('#view').scrollTop=0}
 /* relatives send a fact or a photo; the server keeps it for the next update (share/server.py). Nothing on the site changes by itself */
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -399,7 +500,8 @@ $('#note').addEventListener('click',e=>{if(e.target.closest('[data-xnote]'))$('#
 /* snapshot mode: only the picture, no buttons. A click or Esc brings them back */
 const snapOn=()=>document.body.classList.contains('snap');
 function snap(on){document.body.classList.toggle('snap',on);$('#panel').hidden=true;if(view==='tree')Z?.reset()}
-document.addEventListener('click',e=>{if(snapOn())return snap(false);const b=e.target.closest('[data-guests],[data-union],[data-hub],[data-branch],[data-p],[data-s],[data-view],[data-z],[data-zr],[data-fs],[data-snap],[data-slot],[data-panel],[data-place],[data-goplace],[data-tab],[data-show],[data-fam],[data-xpanel],[data-close],[data-nav],[data-note],[data-feed]');if(!b)return;const d=b.dataset;if('note'in d)return noteForm(d.note);
+document.addEventListener('click',e=>{if(snapOn())return snap(false);const b=e.target.closest('[data-guests],[data-union],[data-hub],[data-branch],[data-p],[data-s],[data-view],[data-z],[data-zr],[data-fs],[data-snap],[data-slot],[data-panel],[data-place],[data-goplace],[data-tab],[data-show],[data-fam],[data-xpanel],[data-close],[data-nav],[data-note],[data-feed],[data-root],[data-map],[data-mbr],[data-step],[data-play],[data-speed],[data-trails],[data-mv]');if(!b)return;const d=b.dataset;if('note'in d)return noteForm(d.note);
+  if('root'in d){state.feed=null;$('#panel').hidden=true;return render('places')}if(d.map){state.map=d.map;$('#panel').hidden=true;return render('places')}if(d.mbr)return Z.fam(d.mbr);if(d.step)return Z.step(+d.step);if('play'in d)return Z.play();if(d.speed)return Z.speed(+d.speed);if('trails'in d)return Z.trails();if(d.mv){Z.stop();return movesPanel(d.mv.split(',').map(Number))}
   if('guests'in d){state.guests=!state.guests;famCache=null;state.br=null;render('family')}
   else if('union'in d)person(state.hub||D.union.parent,'family');
   else if(d.feed!=null){state.feed=d.feed;$('#panel').hidden=true;if(/^#news-/.test(location.hash))location.hash='news';else render(view)}
@@ -413,11 +515,11 @@ document.addEventListener('click',e=>{if(snapOn())return snap(false);const b=e.t
   else if('fs'in d)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
   else if(d.slot!=null){const[c,f]=d.slot.split('|'),sl=D.slots.find(s=>s.child===c&&s.parent===+f);panel(`<h2>משבצת פתוחה</h2>${P[c]?`<p>${f==='0'?'האב':'האם'} של ${esc(P[c].he)}: לא ידוע.</p>${sl?`<h3>המסמך הבא לחפש</h3><p>${esc(sl.next)}</p>`:''}<div class="who">${pbtn(c)}</div>`:'<p>דור שעוד לא הגענו אליו.</p>'}`)}
   else if(d.panel)leadsPanel();else if(d.place)Z.place(d.place);
-  else if(d.goplace){$('#search').close();if(!D.events.some(e=>e.place===d.goplace&&inFeed(e,feed(true))))state.feed=FEEDS.length>1?'*':null;location.hash='places';render('places');placePanel(d.goplace)}
+  else if(d.goplace){$('#search').close();if(!D.events.some(e=>e.place===d.goplace&&inFeed(e,feed(true)))&&!movesIn(feed(true)).some(m=>[m.from,m.to,...m.via||[]].includes(d.goplace)))state.feed=FEEDS.length>1?'*':null;location.hash='places';render('places');placePanel(d.goplace)}
   else if(d.tab)person(d.id,d.tab);else if(d.show)show(d.show);else if(d.fam){const g=GUESTS&&!state.guests&&isGuest(P[d.fam]);if(g){state.guests=true;famCache=null}location.hash='family';if(g||view!=='family')render('family');requestAnimationFrame(()=>Z.focus(d.fam))}else if('xpanel'in d)$('#panel').hidden=true;
   else if('close'in d)$('#viewer').close();else if(d.nav)openSrc(order[(order.indexOf(cur)+ +d.nav+order.length)%order.length])});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();openSearch()}
-  else if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('svg [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+  else if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('svg [role=button],.nm')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   else if($('#viewer').open&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))openSrc(order[(order.indexOf(cur)+(e.key==='ArrowLeft'?1:-1)+order.length)%order.length]);
   else if(e.key==='Escape'&&snapOn())snap(false);
   else if(e.key==='Escape'&&!$('dialog[open]'))$('#panel').hidden=true});

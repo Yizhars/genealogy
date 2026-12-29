@@ -1,0 +1,87 @@
+[
+ {
+  "people": [
+   "amos",
+   "zelda"
+  ],
+  "from": null,
+  "to": "example-village",
+  "date": "1931",
+  "dateLabel": "לא יאוחר מ־1931",
+  "grade": "Probable",
+  "text": "גרו כאן כשתמיר נולד. מאיפה באו, לא ידוע.",
+  "sources": [
+   "birth-tamir"
+  ]
+ },
+ {
+  "people": [
+   "sivan"
+  ],
+  "from": "example-village",
+  "to": "mock-town",
+  "date": "1953",
+  "dateLabel": "1953",
+  "grade": "Proven",
+  "text": "יצאה ללמוד בעיירה, בגיל 18.",
+  "sources": [
+   "talk-sivan-1998"
+  ]
+ },
+ {
+  "people": [
+   "lilach"
+  ],
+  "from": null,
+  "to": "sample-harbor",
+  "date": "1958",
+  "dateLabel": "לא יאוחר מ־1958",
+  "grade": "Probable",
+  "text": "התחתנה כאן. מאיפה באה, לא ידוע.",
+  "sources": [
+   "marriage-index-1958"
+  ]
+ },
+ {
+  "people": [
+   "tamir"
+  ],
+  "from": "example-village",
+  "to": "sample-harbor",
+  "date": "1958",
+  "dateLabel": "לא יאוחר מ־1958",
+  "grade": "Probable",
+  "text": "התחתן בנמל. השנה שבה עבר לשם לא ידועה.",
+  "sources": [
+   "marriage-index-1958"
+  ]
+ },
+ {
+  "people": [
+   "sivan"
+  ],
+  "from": "mock-town",
+  "to": "sample-harbor",
+  "date": "1962",
+  "dateLabel": "1962",
+  "grade": "Proven",
+  "text": "עברה לנמל, קרוב לאחיה.",
+  "sources": [
+   "talk-sivan-1998"
+  ]
+ },
+ {
+  "people": [
+   "amos"
+  ],
+  "from": "example-village",
+  "to": "sample-harbor",
+  "date": "1971",
+  "dateLabel": "לא יאוחר מ־1971",
+  "grade": "Possible",
+  "text": "נקבר בנמל. אולי עבר לשם אחרי מות זלדה, וזה עוד לא הוכח.",
+  "sources": [
+   "grave-amos"
+  ]
+ }
+]

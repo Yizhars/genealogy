@@ -13,7 +13,7 @@ Needs Git, Node 18+ and Python 3.9+. No packages.
 ```
 bash tools/test-all.sh
 ```
-It must end with `ALL TESTS PASSED`. Open `sites/example/index.html` in a browser and show the user the views: tree, all the family, documents, timeline, places, story, and what's new.
+It must end with `ALL TESTS PASSED`. Open `sites/example/index.html` in a browser and show the user the views: tree, all the family, documents, timeline, places (press "הפעלה" to play the family's moves), story, and what's new.
 
 ## 3. Ask the setup questions
 Ask a few at a time, not all at once.

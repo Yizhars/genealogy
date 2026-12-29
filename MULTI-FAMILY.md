@@ -35,12 +35,21 @@ bash tools/update-template.sh                         get a newer viewer and too
 | `events.json` | `id`, `date` (YYYY, YYYY-MM or YYYY-MM-DD), `dateLabel`, `title`, `people`, `place`, `sources`, `grade`, `type` (`birth`, `marriage`, `death`, `burial`, `residence`, `occupation`, `other`), `text`, `story`, `asWritten` (the record's own words). The person born or deceased comes first in `people` |
 | `sources.json` | `id`, `title`, `type`, `date`, `archive`, `ref`, `url` (or `noUrl`), `summary`, `informant` (who told it, shown beside the source), `quote`, `translation`, `people`, `image`, `originals` or `noOriginal`, `how` |
 | `places.json` | `id`, `he`, `orig`, `lat`, `lon` |
+| `moves.json` | Optional. Who moved where and when, for the map: see below |
 | `leads.json` | Unproven candidates: `claim`, `grade`, `caution`, `settle`, `people`, `sources` |
 | `slots.json` | Missing parents: `child`, `parent` (0 father, 1 mother), `slot`, `next` |
 | `summary.json` | The written story. `[^source-id]` makes a footnote |
 | `updates.json` | What's new: one version per round, newest first |
 
 **The "Clues" tab** on a person's page is built by itself: missing parents and dates, `slots.json`, `leads.json`, index-only sources, uncertain links, and the rows of `DEAD-ENDS.md` that name the person, dated by their round. It is not shown for living people. The rows appear only on sites that show the whole family in full.
+
+**The family's moves on the map.** "מקומות" (places) opens on "נדידה" (moves) when the family has a `moves.json`: press "הפעלה" to play the moves year by year. The map of events is the button beside it, and the only map for a family without the file.
+- The wheel decides whose moves are shown: the whole family, or, with someone else in the middle, their extended family (the ancestors of that couple, everyone descended from them, and partners).
+- One entry for each move: `people`, `from`, `to`, `date`, `dateLabel`, `grade`, `text`, `sources`. Optional: `via` (stops on the way), `kind` (`deport` or `flight`).
+- No `from`: known to live there from that date. A birth event with a place is a start by itself. `"to": null`: left, and it isn't known where to.
+- Only the latest possible date is known? Use that year, and say "no later than" in `dateLabel`. The grade is never higher than that of the evidence behind the move.
+- `until` (a year): the last time anything is known about someone whose death year isn't. They are not counted as living there after it. Nobody is counted as living in a place they were deported to.
+- The build stops if a move doesn't start where the last one ended. A view shows a move only if everyone in it is shown in full. Where the family's rules say living people are name only, they can't be in this file.
 
 Ids use letters, digits, `_` and single `-`. The source type `עדות משפחתית` means family testimony and needs no web address. The word `מפתח` (index) in `type` or `readFrom`, or `"notOpened": true`, marks an index.
 

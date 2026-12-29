@@ -11,6 +11,7 @@ const G=['Proven','Probable','Possible','Unresolved','Disproven'],read=f=>JSON.p
 /* 1. read and check one family. dir holds site/data, site/images, site/originals */
 function family(id,dir){
   const site=path.join(dir,'site'),D={};for(const k of PARTS)D[k]=read(path.join(site,'data',k+'.json'));
+  const mv=path.join(site,'data','moves.json');D.moves=fs.existsSync(mv)?read(mv):[]; // optional: who moved where and when, for the map
   const err=[],m=D.meta,rules=m.rules||{},ids=k=>new Set(D[k].map(x=>x.id)),P=ids('people'),S=ids('sources'),L=ids('places');
   for(const k of['people','events','sources','places'])if(ids(k).size!==D[k].length)err.push(k+': two entries share an id');
   for(const k of['people','sources'])for(const x of D[k])if(!/^[\w-]+$/.test(x.id)||x.id.includes('--'))err.push(`${x.id}: ids use letters, digits, _ and single -`);
@@ -32,10 +33,26 @@ function family(id,dir){
   for(const[k,f]of[['people','newPeople'],['sources','newSources']]){const n={};for(const u of D.updates)for(const i of u[f])n[i]=(n[i]||0)+1;for(const x of D[k])if(n[x.id]!==1)err.push(`updates.json: ${k} "${x.id}" listed as new ${n[x.id]||0} times, not once`)}
   // what was already checked about each person, from DEAD-ENDS.md, for the Clues tab
   const ends=path.join(dir,'DEAD-ENDS.md'),nm=path.join(dir,'names.json'),hush=new Set([...living,...rules.maybeLiving||[]]);D.tried=fs.existsSync(ends)?clues(fs.readFileSync(ends,'utf8'),D.people,fs.existsSync(nm)?read(nm):{},Object.fromEntries(D.updates.map(u=>[u.round,u.date])),hush):{};
-  if(rules.noIdNumbers&&/\b\d{9}\b/.test(JSON.stringify(D.people)+JSON.stringify(D.events)+JSON.stringify(Object.values(D.tried).flat().map(r=>r.cells))))err.push('9-digit number found (possible ID number)');
+  err.push(...routes(D,need,P,S,L));if(rules.livingNameOnly&&D.moves.some(m=>(m.people||[]).some(i=>living.has(i))))err.push('moves.json: living people are name only here');
+  if(rules.noIdNumbers&&/\b\d{9}\b/.test(JSON.stringify(D.people)+JSON.stringify(D.events)+JSON.stringify(D.moves)+JSON.stringify(Object.values(D.tried).flat().map(r=>r.cells))))err.push('9-digit number found (possible ID number)');
   if(err.length)fail(`${id}: not built\n  `+err.join('\n  '));
   console.log(`ok: ${id}, ${D.people.length} people, ${D.events.length} events, ${D.sources.length} sources, ${D.leads.length} leads`);
   return{id,site,...D};
+}
+
+/* moves.json: {people, from, to, via, date, dateLabel, grade, kind, until, text, sources}. No "from": known to live there from that date on.
+   "to": null: left, and nobody knows where to. "until": the last year anything is known, for someone whose death year isn't.
+   Every road must join up: a move starts where the last one ended, or where the person was born */
+function routes(D,need,P,S,L){
+  const err=[],at={},byId=Object.fromEntries(D.people.map(p=>[p.id,p])),whose=e=>['birth','death','burial'].includes(e.type)||e.people.length===1?e.people.slice(0,1):[];
+  for(const e of D.events)if(e.type==='birth'&&e.date&&e.place)for(const i of whose(e))(at[i]??=[]).push({date:e.date,to:e.place});
+  for(const m of D.moves){const w=`moves.json: ${(m.people||[]).join(', ')} ${m.date}`;need(P,m.people,w);need(S,m.sources,w);need(L,[m.from,m.to,...m.via||[]],w);
+    if(!(m.people||[]).length||!m.dateLabel||!(m.sources||[]).length||!G.includes(m.grade)||!/^\d{4}(-\d\d){0,2}$/.test(m.date||''))err.push(w+': needs people, date, dateLabel, grade, sources');
+    if(!m.from&&!m.to)err.push(w+': no place');if(m.kind&&!['deport','flight'].includes(m.kind))err.push(w+': bad kind');if(m.until&&!/^\d{4}$/.test(m.until))err.push(w+': until is a year');for(const i of m.people||[])(at[i]??=[]).push(m)}
+  for(const[i,a]of Object.entries(at)){const p=byId[i];if(!p||!a.some(m=>m.people))continue;let here=null;
+    for(const m of a.map((m,n)=>[m,n]).sort(([x,n],[y,k])=>x.date.slice(0,4)-y.date.slice(0,4)||!!x.from-!!y.from||x.date.localeCompare(y.date)||n-k).map(x=>x[0])){if(m.from&&here&&m.from!==here)err.push(`moves.json: ${i} leaves ${m.from} in ${m.date}, but was in ${here}`);if(m.to)here=m.to}
+    const ends=D.events.some(e=>['death','burial'].includes(e.type)&&e.date&&whose(e).includes(i))||/(–|נפטר|נרצח).*\d{4}/.test(p.years||'');if(!p.living&&!ends&&!a.at(-1).until)err.push(`moves.json: ${i} has no known death year, so the last entry needs "until"`)}
+  return err;
 }
 
 /* 2. one family at the level the view asks for. Ids of guest families get "<family>--" in front, so two people with the same id never mix */
@@ -55,11 +72,12 @@ function cut(F,show,guest){
   const sources=src.map(s=>({...s,id:pre(s.id),people:(s.people||[]).map(pre),...(s.related&&{related:sr(s.related)}),...(s.image&&{image:file(s.image)}),...(s.originals&&{originals:s.originals.map(o=>({...o,file:file(o.file)}))})}));
   const events=F.events.filter(e=>full(e.people)&&e.sources.some(i=>SS.has(i))).map(e=>({...e,id:pre(e.id),people:e.people.map(pre),sources:sr(e.sources),place:pre(e.place)||null}));
   const leads=F.leads.filter(l=>full(l.people)&&l.sources.every(i=>SS.has(i))&&((l.people||[]).length||all)).map(l=>({...l,people:(l.people||[]).map(pre),sources:sr(l.sources)}));
-  const used=new Set(events.map(e=>e.place)),places=F.places.map(x=>({...x,id:pre(x.id)})).filter(x=>all||used.has(x.id));
+  const moves=F.moves.filter(m=>full(m.people)&&m.sources.some(i=>SS.has(i))).map(m=>({...m,people:m.people.map(pre),from:pre(m.from)||null,to:pre(m.to)||null,...(m.via&&{via:m.via.map(pre)}),sources:sr(m.sources)}));
+  const used=new Set([...events.map(e=>e.place),...moves.flatMap(m=>[m.from,m.to,...m.via||[]])]),places=F.places.map(x=>({...x,id:pre(x.id)})).filter(x=>all||used.has(x.id));
   // the written story and the news speak about everyone, so they need the whole family in full
   const note=t=>guest?t.replace(/\[\^([\w-]+)\]/g,(m,i)=>`[^${pre(i)}]`):t,summary=all?F.summary.sections.map(s=>({...s,body:s.body.map(b=>typeof b==='string'?note(b):{...b,fig:pre(b.fig)})})):[];
   const branches=Object.fromEntries(Object.entries(F.meta.branches).filter(([k])=>F.people.some(p=>p.branch===k&&on(p.id))).map(([k,b])=>[guest?F.id+'--'+k:k,b]));
-  return{people,sources,events,leads,places,summary,branches,slots:F.slots.filter(s=>full([s.child])).map(s=>({...s,child:pre(s.child)})),updates:all?F.updates.map(u=>({...u,changes:u.changes.map(c=>({...c,people:(c.people||[]).map(pre),sources:sr(c.sources)})),newPeople:u.newPeople.map(pre),newSources:sr(u.newSources)})):[],n:{full:people.filter(p=>!p.brief).length,names:people.filter(p=>p.brief).length}};
+  return{people,sources,events,leads,places,moves,summary,branches,slots:F.slots.filter(s=>full([s.child])).map(s=>({...s,child:pre(s.child)})),updates:all?F.updates.map(u=>({...u,changes:u.changes.map(c=>({...c,people:(c.people||[]).map(pre),sources:sr(c.sources)})),newPeople:u.newPeople.map(pre),newSources:sr(u.newSources)})):[],n:{full:people.filter(p=>!p.brief).length,names:people.filter(p=>p.brief).length}};
 }
 
 /* every branch in a view gets its own colour. The main family keeps the colours of its meta.json; another family's branch changes only if it is too close to one already used */
@@ -72,13 +90,13 @@ function recolour(branches){const used=['#f6f1e4','#d5cfc4'];for(const[k,b]of Ob
 /* 3. a view: the main family first, the others joined to it through families/links.json */
 function assemble(name,V,FAMS){
   const main=FAMS[V.main];if(!main)return null;
-  const D={...main.meta,view:name,title:V.title||main.meta.title,people:[],events:[],sources:[],places:[],leads:[],slots:[],summary:{...main.summary,sections:[]},updates:[],guests:[],branches:{}},say=[];
+  const D={...main.meta,view:name,title:V.title||main.meta.title,people:[],events:[],sources:[],places:[],leads:[],slots:[],moves:[],summary:{...main.summary,sections:[]},updates:[],guests:[],branches:{}},say=[];
   for(const id of[V.main,...Object.keys(V.show).filter(k=>k!==V.main)]){const F=FAMS[id];if(!F){say.push(`${id}: not on this computer, left out`);continue}if(!V.show[id])fail(`${name}: no level for ${id}`);
-    const c=cut(F,V.show[id],id!==V.main);for(const k of['people','events','sources','places','leads','slots'])D[k].push(...c[k]);if(id===V.main)D.updates=c.updates;else if(c.updates.length){D.guests.push({id,title:F.meta.title,round:F.meta.round,updates:c.updates,summary:{title:F.summary.title,sub:F.summary.sub}});for(const x of[...c.summary,...c.leads])x.fam=id}D.summary.sections.push(...c.summary);Object.assign(D.branches,c.branches);say.push(`${id}: ${c.n.full} in full, ${c.n.names} by name`)}
+    const c=cut(F,V.show[id],id!==V.main);if(id!==V.main)for(const m of c.moves)m.fam=id;for(const k of['people','events','sources','places','leads','slots','moves'])D[k].push(...c[k]);if(id===V.main)D.updates=c.updates;else if(c.updates.length){D.guests.push({id,title:F.meta.title,round:F.meta.round,updates:c.updates,summary:{title:F.summary.title,sub:F.summary.sub}});for(const x of[...c.summary,...c.leads])x.fam=id}D.summary.sections.push(...c.summary);Object.assign(D.branches,c.branches);say.push(`${id}: ${c.n.full} in full, ${c.n.names} by name`)}
   const has=new Set(D.people.map(p=>p.id)),key=x=>{const[f,i]=x.split(':');return f===V.main?i:f+'--'+i};
   for(const{same}of read(path.join(FAM,'links.json'))){const ks=same.map(key).filter(k=>has.has(k)).sort((a,b)=>a.includes('--')-b.includes('--'));if(ks.length<2)continue;const[keep,...rest]=ks,K=D.people.find(p=>p.id===keep);
     for(const r of rest){const X=D.people.find(p=>p.id===r);if(!(K.parents||[]).some(Boolean)&&(X.parents||[]).some(Boolean)){K.parents=X.parents;if(X.link)K.link=X.link}K.spouses=[...new Set([...K.spouses||[],...X.spouses||[]])].filter(i=>i!==keep);
-      const fix=a=>[...new Set((a||[]).map(i=>i===r?keep:i))];D.people=D.people.filter(p=>p!==X);for(const p of D.people){p.parents=(p.parents||[]).map(i=>i===r?keep:i);p.spouses=fix(p.spouses)}for(const k of['events','sources','leads'])for(const x of D[k])x.people=fix(x.people);for(const g of D.guests)for(const u of g.updates){u.newPeople=fix(u.newPeople);for(const c of u.changes)c.people=fix(c.people)}for(const s of D.slots)if(s.child===r)s.child=keep;has.delete(r)}}
+      const fix=a=>[...new Set((a||[]).map(i=>i===r?keep:i))];D.people=D.people.filter(p=>p!==X);for(const p of D.people){p.parents=(p.parents||[]).map(i=>i===r?keep:i);p.spouses=fix(p.spouses)}for(const k of['events','sources','leads','moves'])for(const x of D[k])x.people=fix(x.people);for(const g of D.guests)for(const u of g.updates){u.newPeople=fix(u.newPeople);for(const c of u.changes)c.people=fix(c.people)}for(const s of D.slots)if(s.child===r)s.child=keep;has.delete(r)}}
   for(const k of Object.keys(D.branches))if(!D.people.some(p=>p.branch===k))delete D.branches[k];recolour(D.branches);
   if(V.input)D.input=true; // signed-in relatives can send a note: share/server.py
   if(fs.existsSync(path.join(FAM,'news.json')))D.project=read(path.join(FAM,'news.json')).map(({after,...n})=>({...n,after:after?.[V.main]??0})); // the round it followed; 0: older than this family's rounds
@@ -86,7 +104,7 @@ function assemble(name,V,FAMS){
   /* last check: nobody shown by name carries anything more */
   const brief=new Set(D.people.filter(p=>p.brief).map(p=>p.id)),err=[];
   for(const p of D.people)if(p.brief){for(const k of Object.keys(p))if(!NAMES.includes(k))err.push(`${p.id}: "${k}" in a names-only entry`);if(p.living&&p.years)err.push(p.id+': years of a living person');if(p.link?.why)err.push(p.id+': reasoning in a names-only entry')}
-  for(const k of['events','sources','leads'])for(const x of D[k])for(const i of x.people||[]){if(brief.has(i))err.push(`${k}: ${x.id||x.claim} is about ${i}, who is names-only`);if(!has.has(i))err.push(`${k}: ${x.id} unknown person ${i}`)}
+  for(const k of['events','sources','leads','moves'])for(const x of D[k])for(const i of x.people||[]){if(brief.has(i))err.push(`${k}: ${x.id||x.claim} is about ${i}, who is names-only`);if(!has.has(i))err.push(`${k}: ${x.id} unknown person ${i}`)}
   for(const p of D.people)for(const i of[...p.parents,...p.spouses])if(i&&!has.has(i))err.push(`${p.id}: unknown relative ${i}`);
   const kin=new Map(D.people.map(p=>[p.id,p.parents.filter(Boolean)])),done=new Set(),climb=(i,road)=>{if(road.has(i)){err.push(`${i}: is listed as their own ancestor`);return}if(done.has(i))return;road.add(i);for(const x of kin.get(i)||[])climb(x,road);road.delete(i);done.add(i)};for(const i of kin.keys())climb(i,new Set());
   if(err.length)fail(`${name}: not built\n  `+err.join('\n  '));
