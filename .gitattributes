@@ -8,3 +8,5 @@
 families/*/site/originals/** -text
 families/*/research/** -text
 families/*/research/**/*.md text eol=lf
+# The search log only grows: when two branches add rows, keep both
+families/*/SEARCH-LOG.csv text eol=lf merge=union

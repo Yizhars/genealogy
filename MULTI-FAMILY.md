@@ -3,7 +3,7 @@ Each family has its own folder. The viewer and tools are shared. A **view** deci
 
 | Path | What |
 |---|---|
-| `families/<family>/` | `AGENTS.md`, `BACKLOG.md`, `DEAD-ENDS.md`, `story.md`, `names.json` (spellings), `research/`, `site/data`, `site/images`, `site/originals` |
+| `families/<family>/` | `AGENTS.md`, `BACKLOG.md`, `DEAD-ENDS.md`, `story.md`, `names.json` (spellings), `SEARCH-LOG.csv` (every search), `research/`, `site/data`, `site/images`, `site/originals` |
 | `families/links.json` | People who appear in two families |
 | `families/news.json` | News about the site itself, shown in every "What's new" |
 | `views/<view>.json` | Who sees what |

@@ -4,6 +4,9 @@
   python3 tools/name-variants.py Musterwicz [Stefan]    spellings to try, by hand or in a script
   python3 tools/name-variants.py --scan                 every saved list, all surnames in the family's names.json
   python3 tools/name-variants.py --scan Musterwicz      one surname
+  python3 tools/name-variants.py --check FILE [FILE...] [--for "NAME"]
+                                                        everyone in the family who may be named in a document you read:
+                                                        all surnames in the tree, not only the person you looked for
   python3 tools/name-variants.py --test                 forms already met in records must be recognised
 Add --family NAME if there is more than one family.
 
@@ -77,11 +80,80 @@ def scan(names):
         print(f'\n{n}: {len(new)} other forms')
         for k, v in sorted(new.items(), key=lambda x: -len(x[1])): print(f'  {k:18} {len(v):3} files, e.g. {sorted(v)[0]}')
 
+HEB = re.compile('[\u05d0-\u05ea]')
+
+def tree():
+    """Every surname in the family's tree, with the people who carry it and their first names."""
+    out, given = collections.defaultdict(list), collections.Counter()
+    for p in json.loads((ROOT / 'site/data/people.json').read_text('utf8')):
+        sur, first = [], []
+        for text in [p.get('lat') or '', p.get('he') or '']:
+            text = re.sub(r'(?i)\bn[ée]e\b|\bborn\b|\bformerly\b|לבית', '/', text)
+            for i, part in enumerate(re.split(r'[/(),;]', text)):
+                w = re.findall(r"[^\W\d_][^\W\d_'’׳-]*", part)
+                if i == 0 and len(w) < 2: first += w; continue   # a first name alone
+                if w: sur.append(w[-1]); first += w[:-1]
+        for a in p.get('aka') or []:
+            w = re.findall(r"[^\W\d_][^\W\d_'’׳-]*", a)
+            if len(w) > 1: sur.append(w[-1]); first += w[:-1]
+            elif w: (sur if any(dist(w[0].lower(), x.lower()) < 3 and len(w[0]) > 3 for x in sur) else first).append(w[0])
+        first = {f.lower() for f in first if len(f) > 1}; given.update(first)
+        first |= {x.lower() for g in FIRST for x in g.split() if first & set(g.lower().split())}
+        for x in {x for x in sur if len(x) > 2}: out[x].append((p['id'], first))
+    known = {x.lower() for g in FIRST for x in g.split()} | set(given)
+    return {k: v for k, v in out.items() if k.lower() not in known or len(v) > max(1, given[k.lower()])}  # not a first name that ends an entry
+
+def named(word, name):
+    """Is this word of a document the surname? Hebrew also with a short prefix, such as 'and' or 'to'."""
+    if HEB.search(name) or HEB.search(word):
+        return any(word == f or (len(f) > 2 and word.endswith(f) and re.fullmatch('[והבלמשכ]{1,2}', word[:-len(f)])) for f in family(name))
+    return word.lower() in [f.lower() for f in family(name)] or (len(word) > 3 and len(name) > 3 and same(word, name))
+
+def document(text, looked=''):
+    """[(surname, line number, line, people whose first name is close by)] for the whole family."""
+    names, hits, memo = tree(), [], {}
+    for k in SEEN: names.setdefault(k, [])
+    skip = {w.lower() for w in re.findall(r'[^\W\d_]+', looked)}
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        for w in dict.fromkeys(re.findall(r'[^\W\d_]{3,}', line)):
+            if w not in memo: memo[w] = [n for n in names if named(w, n)]
+            near = [line] if len(line.split()) > 7 else lines[max(0, i - 1):i + 2]   # a row of a table stands alone
+            around = {x.lower() for x in re.findall(r'[^\W\d_]{2,}', ' '.join(near))} - {w.lower()}
+            for n in memo[w]:
+                who = [pid for pid, first in names[n] if first & around and not (skip and n.lower() in skip and first & skip)]
+                hits.append((n, i + 1, line.strip(), who))
+    return names, hits
+
+def check(files, looked):
+    for f in files:
+        if f == '-': text = sys.stdin.read()
+        else: text = pathlib.Path(f).read_text('utf8', errors='replace')
+        if f.lower().endswith(('.html', '.htm')): text = html.unescape(re.sub(r'<[^>]+>', ' ', text))
+        if '\0' in text or text.startswith('%PDF'): print(f'{f}: not a text file. Write out or extract its text first.'); continue
+        names, hits = document(text, looked)
+        print(f'== {f}: {len(re.findall(chr(92) + "w+", text))} words, checked against {len(names)} surnames')
+        by = collections.defaultdict(list)
+        head = {}   # one heading for the spellings of one surname
+        for n in names: head[n] = next((h for h in head.values() if h.lower() in [x.lower() for x in family(n)] or not HEB.search(n + h) and min(len(n), len(h)) > 3 and same(n, h)), n)
+        for n, i, line, who in hits:
+            old = next((h for h in by[head[n]] if h[0] == i), None)
+            if old: old[2].extend(x for x in who if x not in old[2])
+            else: by[head[n]].append((i, line, list(who)))
+        for n, v in sorted(by.items(), key=lambda x: (not any(h[2] for h in x[1]), -len(x[1]))):
+            who = sorted({p for h in v for p in h[2]})
+            print(f'\n{n}: {len(v)} lines' + (f'. First name close by, look first: {", ".join(who)}' if who else ''))
+            for i, line, w in sorted(v, key=lambda h: (not h[2], h[0]))[:4]: print(f'  line {i}: {line[:160]}')
+        if not by: print('None of them. Unread words and other alphabets are not covered: add such forms to names.json.')
+        print()
+
 def test():
     met = [(a, k) for k, v in SEEN.items() for a in v]
     yes = met + [('Bejspielman', 'Beispielmann'), ('Schablon', 'Szablon'), ('Musterwitz', 'Musterwicz'), ('Vymysel', 'Wymysel')]
     no = [('Muster', 'Beispiel'), ('Szablon', 'Szabla'), ('Dugma', 'Dugan')]
     bad = [x for x in yes if not same(*x)] + [('should differ', *x) for x in no if same(*x)]
+    tree()  # the tree's names can be read
+    if not named('ולדוגמאי', 'דוגמאי') or named('דוגמאית', 'דוגמאי'): bad.append(('Hebrew prefix',))
     # Without the list of met forms, how many does sound alone catch?
     keep = dict(SEEN); SEEN.clear(); alone = [(a, k) for a, k in yes if not same(a, k)]; SEEN.update(keep)
     print('ok' if not bad else f'FAILED {bad}'); print(f'sound alone recognises {len(yes) - len(alone)} of {len(yes)}; needs the list for:', ', '.join(f'{a}/{k}' for a, k in alone)); return bool(bad)
@@ -89,7 +161,12 @@ def test():
 a = sys.argv[1:]
 if not a: print(__doc__)
 elif a[0] == '--test': sys.exit(test())
-elif a[0] == '--scan': scan(a[1:] or list(SEEN))
+elif a[0] == '--scan': scan(a[1:] or list(SEEN) or [n for n in tree() if len(n) > 4 and not HEB.search(n)])
+elif a[0] == '--check':
+    looked = ''
+    if '--for' in a: i = a.index('--for'); looked = ' '.join(a[i + 1:i + 2]); del a[i:i + 2]
+    if len(a) < 2: sys.exit('Which file? Use - to paste text.')
+    check(a[1:], looked)
 else:
     met, more = spellings(a[0]); print('Met in records:', ', '.join(met)); print('Also try:', ', '.join(more) or '-')
     for f in a[1:]:

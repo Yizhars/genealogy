@@ -28,6 +28,23 @@
    - This is about pictures of the person. Photos of a headstone, a house or a document are fine for any period.
 10. **History needs a source too.** A war, an epidemic or an expulsion goes into someone's story only with a source that it reached their town while they were there. Never invent what they felt.
 
+## Where to search first
+`weakest-link.py` says **who** to work on. This says **where** to look for them, most likely first. Skip a step only when it is done or can't apply:
+1. **What we already have.** Papers, scans and saved pages nobody has read to the end, and what a relative could tell us.
+2. **A record we know only from an index.** Open its image. It often names more people than the index does.
+3. **Through the parents.** Search by the parents' or the couple's names with the child's name left empty, and look for the records of brothers and sisters.
+4. **The right book:** the book of that place and year, page by page or searched on its own.
+5. **A whole site or country by name.** Last, and only with something to narrow it: a rare name, a place, or a year.
+
+## Log every search
+Every search gets a row in the family's `SEARCH-LOG.csv`, also when nothing was found, so nobody repeats it.
+- Before: `python3 tools/search-log.py find NAME`. It also looks in `DEAD-ENDS.md` and `BACKLOG.md`. Search again only with something new: another spelling, other years, or pages nobody read.
+- After: `python3 tools/search-log.py add --who "NAME" --where "SITE" --years 1880-1885 --how book --result none --control "NAME: found"`. Say what was read and, in `--left`, what wasn't.
+- `none` means we looked and it wasn't there. A site that refused is `blocked`; an index that doesn't include that place or year is `not-covered`.
+- `open` lists half-read books and empty searches without a control. `stats` shows which steps find things in this family.
+- No ID numbers, home addresses or other private details in the log.
+- A closed thread also gets a row in `DEAD-ENDS.md`, which the site shows.
+
 ## Find the right book
 Before searching, answer these for the exact place **and** year, and write the answer in the task's `note.md`:
 1. Which country, province and district was it in then? Borders and names moved.
@@ -48,6 +65,12 @@ Before searching, answer these for the exact place **and** year, and write the a
 3. **Record everyone named**, not only your relative: godparents, witnesses, who reported the death, the clergyman, and each one's age, occupation, address and tie to the family. List those who are in the tree in `people`.
 4. Add an event of type `residence` or `occupation` for each address or trade, with the original words in `asWritten`.
 
+## Check every document against the whole family
+Not only the person you were looking for: witnesses, neighbours and godparents are often relatives.
+- `python3 tools/name-variants.py --check FILE --for "NAME"` does it for a text: a saved page, a transcription or an extracted book. It goes over all surnames in the tree and their spellings, and shows first the lines where a first name of ours is close by.
+- A handwritten page: transcribe it first, or read it with the list of surnames in front of you. Add spellings you meet to the family's `names.json`.
+- A match is only a reason to look. Someone found by chance is written down.
+
 ## Blind second check, later
 A second reading catches mistakes, but it **never holds up a round**. Findings go in as usual, and are checked afterwards.
 1. **Enter the finding now, one grade lower** than its evidence would give: `Probable` instead of `Proven`, `Possible` instead of `Probable`. Write "waiting for a second check" in `why`, or in the event's `text`.
@@ -63,7 +86,7 @@ This is for new findings read from records. Grades already in the archive stay a
 1. Search for someone you know is there, in the same place and years. Nothing? Then the index doesn't cover it.
 2. Try other spellings: `python3 tools/name-variants.py SURNAME FIRSTNAME`. Add forms you meet to the family's `names.json`.
 3. Try women under maiden and married names, and the first name with a year and place but no surname.
-4. Write what you searched in `DEAD-ENDS.md`, part 3: where, which years, which spellings.
+4. Log the search in `SEARCH-LOG.csv`, and write it in `DEAD-ENDS.md`, part 3: where, which years, which spellings.
 5. **Couldn't open it?** That is "could not reach", part 4: the exact archive, fond or book, the years, and what blocked you.
 
 ## Closing a link
@@ -94,5 +117,7 @@ Write a short proof brief in `research/round-NN/verification.md`: the claim, eac
 Read each site's terms first, and note in `research/accounts.md` whether automation is allowed.
 
 Good further guides: [autoresearch-genealogy](https://github.com/mattprusak/autoresearch-genealogy) and [genealogy-toolkit](https://github.com/Tracery-Genealogy/genealogy-toolkit). Where they differ from `AGENTS.md`, `AGENTS.md` wins.
+
+The order of search, the check against the whole family and the search log were inspired by [genealogia-brasil](https://github.com/jotage0410/genealogia-brasil), in our own words.
 
 Several of these rules follow a research process [shared by Arthur Duarte](https://x.com/arthrduarte/status/2137399837968457980).

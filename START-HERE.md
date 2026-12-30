@@ -67,6 +67,7 @@ To add a second family later, run the same command without `--replace-examples`,
 | Facts | `families/FAMILY/site/data/*.json` |
 | Open work | `BACKLOG.md` |
 | Ruled out, searched and not found, or could not be reached | `DEAD-ENDS.md` |
+| Every search, also an empty one | `SEARCH-LOG.csv` |
 | The family's document and its edit log | `story.md` |
 
 Photograph papers flat, whole, both sides. Keep the original file name in the note.
