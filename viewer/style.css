@@ -115,3 +115,4 @@ mark{background:#8a6a2a66;color:inherit;border-bottom:1px dashed}.side .chip{bac
 /* marks beside a fact */
 .mk{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}.mk .q{color:#a0522d;cursor:help}.si{padding:3px;line-height:0;color:#6a4e1e;border-radius:4px}.si:hover{background:#efe7d7}.lf{white-space:nowrap;margin-inline-end:10px}.asw{margin-top:2px}.cell{text-align:right}
 @media(max-width:760px){.tabs{flex-wrap:wrap}.tabs button{padding-inline:7px}}
+.ps{display:flex;gap:10px;align-items:flex-start;padding:4px 0}.ps>div{min-width:0}.ps .pt{flex:none;padding:0}.ps .pt img{width:58px;height:72px;object-fit:cover;object-position:top;border:1px solid var(--line);display:block}.kept{overflow-wrap:anywhere}.kept a,.kept button{color:#6a4e1e;text-decoration:underline;padding:0;font-size:inherit}

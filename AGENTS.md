@@ -25,7 +25,7 @@
 - Give the country beside every place.
 
 ## Keep the original
-For everything found, keep the full file in `families/<family>/site/originals/<source id>/`, the link and archive reference, and the search directions (`how`). If it can't be kept, write why in `noOriginal`.
+For everything found, keep the full file in `families/<family>/site/originals/<source id>/`, the link and archive reference, and the search directions (`how`). If it can't be kept, write why in `noOriginal`. A person's profile always shows the saved copy next to each source: the files under `originals`, or else the source's `image`. Living people stay name only. `tools/test-saved.mjs` checks this.
 
 ## Log every edit
 - One change-log row at the bottom of the family's `story.md`: date, who edited, what changed, source and confidence.
