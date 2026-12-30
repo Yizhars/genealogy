@@ -89,4 +89,14 @@ An older copy without this script? Get it once: `git fetch template main`, then 
 ## Putting a site online
 Optional, and only after the family agrees. An export opens from disk with no server, so sending a folder is simpler and safer.
 
-On a Linux computer with systemd and [cloudflared](https://github.com/cloudflare/cloudflared): write `share/<view>/private.json` with `user`, a long `password` and a `port`, run the check above, then `bash share/start.sh VIEW`. Update with `share/update.sh`, after the same check, stop with `share/stop.sh`. These files stay out of git.
+The scripts run the site on your own Linux computer (WSL with systemd also works) and give it a fixed, free address through [Tailscale Funnel](https://tailscale.com/kb/1223/funnel). Visitors install nothing.
+
+Once per computer:
+1. Install Tailscale and sign in.
+2. Choose the names before anyone gets a link, because changing them later changes the link: `sudo tailscale set --hostname=NAME --operator=$USER`. The full name is recorded in a public list of certificates, so leave out surnames.
+3. The first time Funnel is used, Tailscale asks you to allow it, and HTTPS certificates, on its admin page: run `tailscale funnel 8080` once, open the page it shows, approve, and stop it with Ctrl+C.
+4. `loginctl enable-linger`, so the site also runs when you are not signed in.
+
+For each site: write `share/<view>/private.json` with `user`, a long `password`, a `port` of its own on this computer, and `public`, the port in the link. Funnel allows only 443, 8443 and 10000, so up to three sites. Run the check above, then `bash share/start.sh VIEW`, which prints the link. Update with `share/update.sh`, after the same check, and stop with `share/stop.sh`; the link stays the same.
+
+Funnel has no password: anyone who has the link reaches the site's own sign-in page. The site is up only while the computer is on. A new address can take a while to work everywhere, so test it from another network too. These files stay out of git.

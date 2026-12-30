@@ -13,6 +13,7 @@ from urllib.parse import parse_qs,unquote,urlsplit
 HERE=Path(sys.argv[1] if len(sys.argv)>1 else sys.exit(__doc__)).resolve();SITE=HERE/'site';CFG=json.load(open(HERE/'private.json'))
 FILES={'/'+str(p.relative_to(SITE)):p for p in SITE.rglob('*') if p.is_file()};FILES['/']=SITE/'index.html'
 SESS={};FAIL=[];LIFE=7*86400
+COOKIE=f"fam{CFG['port']}"  # browsers share cookies between ports, so two sites on one address need different names
 INBOX=HERE/'inbox';INPUT='"input":true' in (SITE/'data.js').read_text('utf8');SIZE=20<<20;MAXPHOTOS=10;MAXNOTES=300
 SURE=('sure','told','probably','guess')
 def kind(b):
@@ -38,7 +39,7 @@ class H(BaseHTTPRequestHandler):
     def ok(self):
         for c in self.headers.get('Cookie','').split(';'):
             k,_,v=c.strip().partition('=')
-            if k=='fam' and SESS.get(v,0)>time.time():return True
+            if k==COOKIE and SESS.get(v,0)>time.time():return True
         return False
     def login(self,msg='',code=401):self.out(code,(PAGE%(f'<p>{html.escape(msg)}</p>' if msg else '')).encode())
     def do_GET(self):
@@ -82,6 +83,6 @@ class H(BaseHTTPRequestHandler):
         u,p=q.get('u',[''])[0].strip().lower(),q.get('p',[''])[0].strip()
         if hmac.compare_digest(u.encode(),CFG['user'].encode())&hmac.compare_digest(p.encode(),CFG['password'].encode()):
             k=secrets.token_urlsafe(32);SESS[k]=now+LIFE
-            return self.out(303,extra=[('Location','/'),('Set-Cookie',f'fam={k}; Path=/; Max-Age={LIFE}; HttpOnly; Secure; SameSite=Lax')])
+            return self.out(303,extra=[('Location','/'),('Set-Cookie',f'{COOKIE}={k}; Path=/; Max-Age={LIFE}; HttpOnly; Secure; SameSite=Lax')])
         FAIL.append(now);time.sleep(1);self.login('שם המשתמש או הסיסמה שגויים.')
 ThreadingHTTPServer(('127.0.0.1',CFG['port']),H).serve_forever()
